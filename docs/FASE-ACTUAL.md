@@ -9,7 +9,7 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - [x] 3. PR #27, aprobado y fusionado. `CreateProduct` en el servidor y en la app (outbox, `duplicate_barcode`), bajada del catálogo y réplicas en drift
 - [x] 4. PR #29, aprobado y fusionado. Pantallas de Productos y Registrar por escaneo (tablet y PC), con stock inicial. **Pedido del usuario:** índice sobre `version` en cada tabla replicada, para que la bajada no recorra tablas completas
 - [x] 5. PR #31, aprobado y fusionado. Editar producto, presentaciones, códigos y precios en línea (Administrador, `price_changes`), y categorías y marcas
-- [ ] 6. Stock local, kardex, `AdjustStock` (ajustes y mermas) y PIN de Administrador para autorizar. **Vuelve aquí «Agregar lote nuevo»** al escanear un producto existente (entrada con lote, vencimiento y cantidad); en la Fase 4 también entra por las recepciones
+- [ ] 6. PR #34 abierto, pendiente de la revisión del usuario. Stock local, kardex, `AdjustStock` (ajustes y mermas) y PIN de Administrador para autorizar. **Vuelve aquí «Agregar lote nuevo»** al escanear un producto existente (entrada con lote, vencimiento y cantidad); en la Fase 4 también entra por las recepciones
 - [ ] 7. Conteo físico por escaneo y `CloseInventoryCount`
 - [ ] 8. Alertas en Inventario (bajo, agotado, por vencer, vencido; anticipación configurable)
 - [ ] 9. Carga masiva CSV en la PC (vista previa, errores, confirmación) y etiquetas en la Éterma 58 mm
