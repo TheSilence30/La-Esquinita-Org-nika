@@ -400,4 +400,71 @@ void main() {
     await auth().logout(s.userId);
     expect(server.loggedOut.last, startsWith('r-$adminId'));
   });
+
+  group('authorize with PIN (task 6)', () {
+    setUp(() async {
+      await setUp_();
+      await adminLogin();
+      now = now.add(const Duration(days: 30)); // no 7-day rule here
+    });
+
+    test('who may: with the permission and a password login here', () async {
+      expect(await auth().authorizers(Permissions.usersManage), [
+        (id: adminId, fullName: 'Administrador'),
+      ]);
+      // Trabajo never logged in here; nobody has inventory.adjust.
+      expect(
+        (await auth().authorizers(Permissions.salesCreate)).map((a) => a.id),
+        [adminId],
+      );
+      expect(await auth().authorizers(Permissions.inventoryAdjust), isEmpty);
+      expect(
+        await auth().authorizeWithPin(adminId, '4821', Permissions.cashReopen),
+        contains('no puede autorizar'),
+      );
+    });
+
+    test(
+      'the right PIN authorizes, 30 days after the password login',
+      () async {
+        expect(
+          await auth().authorizeWithPin(
+            adminId,
+            '4821',
+            Permissions.usersManage,
+          ),
+          isNull,
+        );
+        expect(await failedPins(adminId), 0);
+      },
+    );
+
+    test('wrong PINs share the login counter; at 5 the Administrador is out '
+        'until a password login', () async {
+      for (var left = 4; left > 0; left--) {
+        expect(
+          await auth().authorizeWithPin(
+            adminId,
+            '0000',
+            Permissions.usersManage,
+          ),
+          'PIN incorrecto. Quedan $left intentos.',
+        );
+      }
+      expect(
+        await auth().authorizeWithPin(adminId, '0000', Permissions.usersManage),
+        contains('debe entrar con su contraseña'),
+      );
+      expect(await failedPins(adminId), 5);
+      expect(await auth().authorizers(Permissions.usersManage), isEmpty);
+      expect(
+        await auth().authorizeWithPin(adminId, '4821', Permissions.usersManage),
+        contains('no puede autorizar'),
+      );
+      expect(
+        await auth().loginWithPin(adminId, '4821'),
+        isA<PinNeedsPassword>(),
+      );
+    });
+  });
 }

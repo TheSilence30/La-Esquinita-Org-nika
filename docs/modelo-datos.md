@@ -573,7 +573,7 @@ Permisos iniciales:
 | `customers.edit`, `customers.credit_limit` | ✔ | |
 | `users.manage`, `settings.manage`, `sync.resolve_conflicts` | ✔ | |
 
-Decisión del usuario (2026-11-19): Trabajo **sí** registra lotes y vencimientos al recibir mercadería, sin ver costos. Las salidas por merma y los conteos que dejan una diferencia son ajustes (`inventory.adjust`) y siguen siendo del Administrador: Trabajo puede anotar un conteo (`inventory.count`), pero la diferencia la aplica el Administrador o se aplica con su PIN.
+Decisión del usuario (2026-11-19): Trabajo **sí** registra lotes y vencimientos al recibir mercadería, sin ver costos. Decisión del 2026-12-01: también hace **ingresos y «Agregar lote nuevo» sin PIN**; el PIN del Administrador se pide solo para las salidas de stock. El costo de un ingreso (opcional) solo lo ve y lo escribe quien tiene `catalog.view_cost`, y actualiza el promedio como una recepción (§3.4). Las salidas por merma y los conteos que dejan una diferencia son ajustes (`inventory.adjust`) y siguen siendo del Administrador: Trabajo puede anotar un conteo (`inventory.count`), pero la diferencia la aplica el Administrador o se aplica con su PIN.
 
 ---
 
@@ -623,7 +623,7 @@ Todos los comandos usan el sobre `SyncCommand` (`op_id`, `device_id`, `user_id`,
 | Alta de producto (con código y presentaciones) | `CreateProduct` | products, product_presentations, barcodes, product_costs | Sí; código repetido → `duplicate_barcode` |
 | Carga masiva CSV (productos nuevos) | API directa `POST /catalog/import` (vista previa + confirmación) | products, product_presentations, barcodes, product_costs, lots, stock_movements `initial`, product_import_batches | No (PC con conexión) |
 | Editar producto, presentaciones, códigos, precios, categorías o marcas | API directa `POST /catalog/edits` (Administrador, `catalog.edit`), un `request_id` por edición: un reintento recibe la primera respuesta (`catalog_edits`) | products, product_presentations, barcodes, categories, brands, price_changes, catalog_edits, audit_log | No |
-| Ajuste de stock / merma | `AdjustStock` | stock_adjustments(+lines), stock_movements, stock_losses | Sí, con permiso `inventory.adjust` |
+| Ajuste de stock / merma / ingreso / lote nuevo | `AdjustStock` | stock_adjustments(+lines), stock_movements, stock_losses, lots, product_costs (ingreso con costo), audit_log | Sí. **Entradas** (ingreso, lote nuevo, «asignar a lote»): `inventory.adjust` o `purchases.receive`, sin PIN. **Salidas** (mermas, correcciones a la baja, consumo interno, degustación): `inventory.adjust` o `authorized_by` (PIN de un Administrador verificado en el equipo; el servidor exige que esté activo, tenga `inventory.adjust`, haya entrado con contraseña en ese equipo y que el equipo esté activo). Decisión del usuario, 2026-12-01 |
 | Conteo físico | `CloseInventoryCount` | inventory_counts(+lines), stock_movements `count` | Sí |
 | Crear / cancelar compra | `CreatePurchase` / `CancelPurchase` | purchases, purchase_items | No |
 | Recibir compra | `ReceivePurchase` | purchase_receipts, receipt_lines, lots, stock_movements, stock_balances, product_costs (servidor), supplier_ledger `charge`, purchases.status | Sí |

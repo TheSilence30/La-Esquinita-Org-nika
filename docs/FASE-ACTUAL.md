@@ -9,7 +9,7 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - [x] 3. PR #27, aprobado y fusionado. `CreateProduct` en el servidor y en la app (outbox, `duplicate_barcode`), bajada del catálogo y réplicas en drift
 - [x] 4. PR #29, aprobado y fusionado. Pantallas de Productos y Registrar por escaneo (tablet y PC), con stock inicial. **Pedido del usuario:** índice sobre `version` en cada tabla replicada, para que la bajada no recorra tablas completas
 - [x] 5. PR #31, aprobado y fusionado. Editar producto, presentaciones, códigos y precios en línea (Administrador, `price_changes`), y categorías y marcas
-- [ ] 6. Stock local, kardex, `AdjustStock` (ajustes y mermas) y PIN de Administrador para autorizar. **Vuelve aquí «Agregar lote nuevo»** al escanear un producto existente (entrada con lote, vencimiento y cantidad); en la Fase 4 también entra por las recepciones
+- [ ] 6. PR #34 abierto, pendiente de la revisión del usuario. Stock local, kardex, `AdjustStock` (ajustes y mermas) y PIN de Administrador para autorizar. **Vuelve aquí «Agregar lote nuevo»** al escanear un producto existente (entrada con lote, vencimiento y cantidad); en la Fase 4 también entra por las recepciones
 - [ ] 7. Conteo físico por escaneo y `CloseInventoryCount`
 - [ ] 8. Alertas en Inventario (bajo, agotado, por vencer, vencido; anticipación configurable)
 - [ ] 9. Carga masiva CSV en la PC (vista previa, errores, confirmación) y etiquetas en la Éterma 58 mm
@@ -227,3 +227,46 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - **Comprobado en la tablet K70_PRO_US_A** (APK con `adb install -r`): la ventana de la app tiene `fl=KEEP_SCREEN_ON` según `dumpsys window`.
 - Pruebas: app 271 en verde; analizador sin observaciones. Nuevas: encendido por defecto en Android y aplicado al abrir; apagado se conserva al reiniciar; en Windows no hace nada; el interruptor en Ajustes. Una prueba existente detectó que la pestaña aparecía también para Trabajo; se corrigió.
 - **Probado por el usuario en la tablet (2026-12-01):** con la app abierta y sin tocarla, la pantalla no se apagó y el precio cambiado en la PC llegó solo; al bloquearla, se apagó normal.
+
+### 2026-12-01 — Tarea 6: plan aprobado
+
+- Rama `phase-2/stock-adjustments`; **el PR queda abierto para la revisión del usuario** (toca el stock y la autorización con PIN).
+- Decisiones del usuario:
+  - **Entradas sin PIN:** «Agregar lote nuevo» e «Ingreso» los hace Trabajo sin PIN (decisión del 2026-11-19: Trabajo registra lotes al recibir mercadería). El **PIN del Administrador se pide solo para salidas**: mermas y correcciones que bajan el stock.
+  - **PIN para autorizar:** se comprueba en el equipo (Argon2id) con el mismo contador de 5 intentos y sin la regla de los 7 días. El comando lleva `authorized_by`. El servidor lo acepta solo si ese usuario está activo, tiene `inventory.adjust`, entró alguna vez con contraseña en ese equipo (`refresh_tokens`) y **el equipo está activo** (equipo perdido). Si no, rechaza el ajuste sin tocar el stock.
+  - **Motivos:** Ingreso sin compra, Corrección de stock, Merma: dañado, Merma: vencido, Merma: otro, Asignar a lote, **Consumo interno** y **Degustación / muestra**.
+  - **Costo al agregar un lote:** campo opcional, solo visible y editable con `catalog.view_cost`. Si se llena, actualiza el costo promedio igual que una recepción (§3.4). Si queda vacío o lo hace Trabajo, el costo no cambia.
+  - «¿Son de este lote?» cuando el producto tiene stock sin lote: dos líneas «Asignar a lote» que no cambian el total.
+  - **Kardex** en línea desde el servidor (todos los equipos), con los movimientos de este equipo aún no sincronizados marcados «Pendiente de sincronizar»; sin conexión, solo los de este equipo.
+  - **Conteo (tarea 7):** diseño aprobado, con la diferencia contado − esperado, el esperado tomado al contar cada producto y el conflicto `count_overlap`.
+
+### 2026-12-01 — Tarea 6: ajustes, mermas, lotes nuevos, PIN y kardex (PR abierto para revisión)
+
+- **Core**: `AdjustStock` con los 8 motivos.
+  - Reglas: las mermas, el consumo interno y la degustación solo descuentan; un ingreso solo suma; «Asignar a lote» va dentro de un ingreso y no cambia el total; el costo va solo en un ingreso de un producto; los lotes nuevos necesitan código, fecha válida y cantidad.
+  - `lowersStock` decide si hace falta el PIN.
+  - `movingAverage` aplica §3.4.
+- **Servidor** (en el push, idempotente, sin migraciones nuevas):
+  - **Salidas**: el autor necesita `inventory.adjust`, o `authorized_by` de un usuario activo con `inventory.adjust`, que entró con contraseña en ese equipo (`refresh_tokens`) y con el equipo activo. Si no se cumple, se rechaza sin tocar el stock y con el motivo en español. El servidor nunca ve el PIN.
+  - **Entradas**: `inventory.adjust` o `purchases.receive`.
+  - **Movimientos**: `adjustment` o `loss` (con su fila en `stock_losses`).
+  - **Lotes**: un lote nuevo con el mismo código y vencimiento que uno existente usa ese lote.
+  - **Costo**: el de un ingreso mueve el promedio solo si el autor tiene `catalog.view_cost`.
+  - **Auditoría**: `audit_log` `inventory.adjust` con `authorized_by`.
+  - **Saldo negativo**: se aplica y queda un conflicto `negative_stock` (respuesta `conflict`).
+  - **Kardex**: `GET /inventory/kardex?product_id=&offset=` (`inventory.view`, costos solo con `catalog.view_cost`), con todos los equipos, de 100 en 100 y con el saldo después de cada movimiento.
+- **App**:
+  - **Ficha (tablet, PC y Registrar)**: «Agregar lote nuevo» (o «Ingreso»), «Ajustar / Merma» y «Kardex».
+  - **Lote nuevo**: elige la presentación y la cantidad (se convierte a la unidad base), el lote y el vencimiento (dd/mm/aaaa) o «No vence». Si el producto tiene stock sin lote, pregunta **«¿Son de este lote?»**. El costo es opcional y solo aparece con `catalog.view_cost`.
+  - **Ajuste**: motivo, «Sumar / Restar» en las correcciones, lote, cantidad y nota. Si va a dejar el stock local en negativo, pregunta antes.
+  - **PIN**: una salida sin `inventory.adjust` abre «Autoriza un Administrador». Se comprueba en el equipo con el mismo contador de 5 intentos, sin la regla de los 7 días, y solo lo ofrecen quienes tienen el permiso y entraron con contraseña en ese equipo. El diálogo queda en `features/auth` para reutilizarlo en la Fase 3.
+  - El ajuste cuenta al instante como «stock local».
+  - **Kardex**: la fecha (Lima), el tipo o motivo, la cantidad, el lote y su vencimiento, el usuario, el equipo, quién autorizó, el costo (solo con permiso) y el saldo. Los movimientos de este equipo aún no confirmados van arriba como «Pendiente de sincronizar»; los rechazados aparecen tachados con su motivo y no cuentan. Sin conexión, solo los de este equipo, con aviso.
+  - La base local **sigue en v4**.
+- `limaDateTime` estaba duplicado (tarea 5): ahora se usa el de `app/lima_time.dart`.
+- Pruebas: core 102, servidor 131 y app 285, en verde; analizadores sin observaciones. Nuevas:
+  - core: lote nuevo con «asignar a lote» por JSON; qué necesita PIN; sentido por motivo; «Asignar a lote»; costo; lotes nuevos; promedio móvil;
+  - servidor contra PostgreSQL: lote de Trabajo sin PIN y sin cambiar el costo; promedio con costo del Administrador; «¿Son de este lote?»; lote existente reutilizado; salida sin PIN rechazada; merma autorizada (`stock_losses`, auditoría, kardex con saldo y costo solo con permiso, reenvío duplicado); `authorized_by` rechazado por cada condición; saldo negativo marcado; lotes solo donde corresponde; ruta del kardex;
+  - app: autorizadores y PIN (mismo contador, sin 7 días); almacén (stock local, merma, lotes obligatorios); kardex con y sin conexión, y rechazado; pantallas (lote nuevo de Trabajo, fecha o lote inválidos, «¿Son de este lote?», costo del Administrador, merma con PIN incorrecto y correcto, sin Administrador en el equipo, negativo, kardex sin conexión).
+- **Pendiente de prueba en dispositivo**: lote nuevo y merma con PIN en la tablet sin conexión, y su llegada al servidor al reconectar; kardex en la PC con los movimientos de la tablet.
+- Para el usuario: un equipo dado de baja no puede enviar nada (403). Si se **reactiva**, sus ajustes con PIN hechos mientras estuvo de baja se aplicarían, porque el equipo ya está activo. Rechazarlos exigiría guardar cuándo se dio de baja y confiar en el reloj del equipo; se revisa si el usuario lo pide.
