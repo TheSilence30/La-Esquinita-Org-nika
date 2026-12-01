@@ -255,8 +255,7 @@ final class AddBarcode extends CatalogEdit {
   @override
   List<String> _problems() => [
     if (!isUuid(presentationId)) 'Falta el id de la presentación.',
-    if (checkBarcode(barcode.code, scanned: barcode.format).error
-        case final e?)
+    if (checkBarcode(barcode.code, scanned: barcode.format).error case final e?)
       '${barcode.code}: $e',
   ];
 
@@ -281,9 +280,7 @@ final class RemoveBarcode extends CatalogEdit {
   String get type => typeName;
 
   @override
-  List<String> _problems() => [
-    if (code.trim().isEmpty) 'Falta el código.',
-  ];
+  List<String> _problems() => [if (code.trim().isEmpty) 'Falta el código.'];
 
   @override
   Map<String, Object?> _fields() => {'code': code.trim()};
