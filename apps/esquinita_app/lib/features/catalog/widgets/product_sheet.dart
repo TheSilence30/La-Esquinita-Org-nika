@@ -1,33 +1,42 @@
 import 'package:esquinita_core/esquinita_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
 import '../../../data/local/catalog_store.dart';
+import 'product_editing.dart';
 
 /// `24 und`, `1.500 kg`.
 String qtyText(int milli, String unitCode) => '${Quantity(milli)} $unitCode';
 
 /// The product sheet (both shells): data, presentations with their codes
-/// and prices, and stock by lot. Costs only with `catalog.view_cost`.
-class ProductSheet extends StatelessWidget {
+/// and prices, and stock by lot. Costs only with `catalog.view_cost`; the
+/// online edits only with `catalog.edit` ([canEdit]).
+class ProductSheet extends ConsumerWidget {
   const ProductSheet({
     super.key,
     required this.detail,
     required this.canViewCost,
+    this.canEdit = false,
     this.footer = const [],
   });
 
   final ProductDetail detail;
   final bool canViewCost;
+  final bool canEdit;
 
   /// Buttons fixed under the sheet ("Escanear otro").
   final List<Widget> footer;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Theme.of(context).textTheme;
     final p = detail.product;
     final unit = detail.unit.code;
+    // A product registered here edits once the server has it (pulled).
+    final editable = canEdit && synced(p.version);
+    Future<void> open(Widget dialog) =>
+        showDialog<void>(context: context, builder: (_) => dialog);
     final sheet = ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -50,6 +59,55 @@ class ProductSheet extends StatelessWidget {
                 'El servidor rechazó este producto: $why. '
                 'Solo está en este equipo.',
           ),
+        if (canEdit) ...[
+          const SizedBox(height: 8),
+          if (editable)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('edit-product'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                  ),
+                  onPressed: () => open(EditProductDialog(detail: detail)),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Editar datos'),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('add-presentation'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                  ),
+                  onPressed: () => open(
+                    PresentationDialog(
+                      detail: detail,
+                      canViewCost: canViewCost,
+                    ),
+                  ),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Presentación'),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('price-history'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                  ),
+                  onPressed: () => open(PriceHistoryDialog(productId: p.id)),
+                  icon: const Icon(Icons.history),
+                  label: const Text('Historial de precios'),
+                ),
+              ],
+            )
+          else
+            Text(
+              'Este producto aún no llega al servidor: sincroniza para '
+              'poder editarlo.',
+              key: const Key('edit-not-synced'),
+              style: t.bodySmall,
+            ),
+        ],
         const SizedBox(height: 12),
         Text(
           '${detail.localStock ? 'Stock local' : 'Stock'}: '
@@ -86,24 +144,74 @@ class ProductSheet extends StatelessWidget {
         Text('Presentaciones', style: t.titleMedium),
         for (final (:presentation, :barcodes) in detail.presentations)
           ListTile(
+            key: Key('presentation-${presentation.id}'),
             contentPadding: EdgeInsets.zero,
-            title: Text(presentation.name),
-            subtitle: Text(
-              [
-                if (presentation.isBase)
-                  'Unidad base ($unit)'
-                else
-                  'Contiene ${qtyText(presentation.factorMilli, unit)}',
-                if (presentation.wholesalePriceCents case final w?)
-                  'Mayorista ${Money(w)}'
-                      '${presentation.wholesaleMinMilli == null ? '' : ' desde ${Quantity(presentation.wholesaleMinMilli!)}'}',
-                for (final b in barcodes) b.code,
-              ].join('\n'),
-              style: tabular,
+            enabled: presentation.active,
+            title: Text(
+              presentation.name + (presentation.active ? '' : ' (desactivada)'),
             ),
-            trailing: Text(
-              Money(presentation.retailPriceCents).format(),
-              style: t.titleMedium!.merge(tabular),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  [
+                    if (presentation.isBase)
+                      'Unidad base ($unit)'
+                    else
+                      'Contiene ${qtyText(presentation.factorMilli, unit)}',
+                    if (presentation.wholesalePriceCents case final w?)
+                      'Mayorista ${Money(w)}'
+                          '${presentation.wholesaleMinMilli == null ? '' : ' desde ${Quantity(presentation.wholesaleMinMilli!)}'}',
+                    if (!editable)
+                      for (final b in barcodes) b.code,
+                  ].join('\n'),
+                  style: tabular,
+                ),
+                if (editable)
+                  Wrap(
+                    spacing: 4,
+                    children: [
+                      for (final b in barcodes)
+                        InputChip(
+                          key: Key('code-${b.code}'),
+                          label: Text(b.code, style: tabular),
+                          deleteButtonTooltipMessage: 'Quitar código',
+                          onDeleted: () => removeBarcode(context, ref, b.code),
+                        ),
+                      ActionChip(
+                        key: Key('add-code-${presentation.id}'),
+                        avatar: const Icon(Icons.add, size: 18),
+                        label: const Text('Código'),
+                        onPressed: () =>
+                            open(AddBarcodeDialog(presentation: presentation)),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  Money(presentation.retailPriceCents).format(),
+                  style: t.titleMedium!.merge(tabular),
+                ),
+                if (editable)
+                  IconButton(
+                    key: Key('edit-presentation-${presentation.id}'),
+                    tooltip: 'Editar precio y nombre',
+                    onPressed: synced(presentation.version)
+                        ? () => open(
+                            PresentationDialog(
+                              detail: detail,
+                              presentation: presentation,
+                              canViewCost: canViewCost,
+                            ),
+                          )
+                        : null,
+                    icon: const Icon(Icons.edit_outlined),
+                  ),
+              ],
             ),
           ),
         if (canViewCost && detail.cost != null) ...[

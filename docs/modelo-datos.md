@@ -105,6 +105,7 @@ En SQL, dos `NULL` no se consideran iguales, así que una clave única con una c
 | presentation_id | uuid FK → product_presentations | |
 | format | text | `ean13` \| `ean8` \| `upca` \| `upce` \| `code128` \| `code39` |
 | generated | boolean | `true` si lo generó el sistema (§3.6) |
+| active | boolean | `false`: código quitado (no se borra). Queda libre: otra presentación o un `CreateProduct` posterior lo toma |
 
 **`product_suppliers`**: `product_id` FK, `supplier_id` FK, `supplier_code` nullable, `last_cost_cents`; PK `(product_id, supplier_id)`.
 
@@ -621,7 +622,7 @@ Todos los comandos usan el sobre `SyncCommand` (`op_id`, `device_id`, `user_id`,
 | Nota de pedido | `CreateOrderNote` / `CancelOrderNote` | order_notes, order_note_items, stock_reservations | Sí |
 | Alta de producto (con código y presentaciones) | `CreateProduct` | products, product_presentations, barcodes, product_costs | Sí; código repetido → `duplicate_barcode` |
 | Carga masiva CSV (productos nuevos) | API directa `POST /catalog/import` (vista previa + confirmación) | products, product_presentations, barcodes, product_costs, lots, stock_movements `initial`, product_import_batches | No (PC con conexión) |
-| Editar producto, presentaciones o precios | `UpdateProduct` / `ChangePrice` | products, product_presentations, barcodes, price_changes, audit_log | No |
+| Editar producto, presentaciones, códigos, precios, categorías o marcas | API directa `POST /catalog/edits` (Administrador, `catalog.edit`), un `request_id` por edición: un reintento recibe la primera respuesta (`catalog_edits`) | products, product_presentations, barcodes, categories, brands, price_changes, catalog_edits, audit_log | No |
 | Ajuste de stock / merma | `AdjustStock` | stock_adjustments(+lines), stock_movements, stock_losses | Sí, con permiso `inventory.adjust` |
 | Conteo físico | `CloseInventoryCount` | inventory_counts(+lines), stock_movements `count` | Sí |
 | Crear / cancelar compra | `CreatePurchase` / `CancelPurchase` | purchases, purchase_items | No |

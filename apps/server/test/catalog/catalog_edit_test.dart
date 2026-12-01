@@ -508,6 +508,23 @@ void main() {
     expect(a.base, isNot(b.box));
   });
 
+  test('a removed code is free for a product registered later on a device '
+      '(CreateProduct takes it, no conflict)', () async {
+    final a = await product();
+    await edits.apply(admin, RemoveBarcode(requestId: uuidV7(), code: a.code));
+    sequence--; // the next product() reuses a's code
+    final b = await product(); // expects applied, not conflict
+    expect(b.code, a.code);
+    expect(
+      await one(
+        'select presentation_id, active from barcodes where code = @c:text',
+        {'c': a.code},
+      ),
+      [b.base, true],
+    );
+    expect(await count('select count(*) from sync_conflicts'), 0);
+  });
+
   test('categories and brands: create, rename, deactivate; names unique '
       'ignoring case', () async {
     final id = uuidV7();

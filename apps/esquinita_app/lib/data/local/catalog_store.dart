@@ -23,6 +23,12 @@ typedef CatalogOptions = ({
   List<ReplicaUnit> units,
 });
 
+/// Every category and brand, deactivated ones too.
+typedef CatalogNames = ({
+  List<ReplicaCategory> categories,
+  List<ReplicaBrand> brands,
+});
+
 /// A row of the product list.
 typedef ProductSummary = ({
   ReplicaProduct product,
@@ -98,19 +104,25 @@ class CatalogStore {
   }
 
   /// The presentation a barcode belongs to here, and its product; null when
-  /// no product has it.
+  /// no product has it (a removed code is free for a new product).
   Future<({String presentationId, String productId, String productName})?>
   findBarcode(String code) async {
-    final row = await (db.select(db.barcodes).join([
-      innerJoin(
-        db.productPresentations,
-        db.productPresentations.id.equalsExp(db.barcodes.presentationId),
-      ),
-      innerJoin(
-        db.products,
-        db.products.id.equalsExp(db.productPresentations.productId),
-      ),
-    ])..where(db.barcodes.code.equals(code.trim()))).getSingleOrNull();
+    final row =
+        await (db.select(db.barcodes).join(
+              [
+                innerJoin(
+                  db.productPresentations,
+                  db.productPresentations.id.equalsExp(
+                    db.barcodes.presentationId,
+                  ),
+                ),
+                innerJoin(
+                  db.products,
+                  db.products.id.equalsExp(db.productPresentations.productId),
+                ),
+              ],
+            )..where(db.barcodes.code.equals(code.trim()) & db.barcodes.active))
+            .getSingleOrNull();
     if (row == null) return null;
     return (
       presentationId: row.readTable(db.barcodes).presentationId,
@@ -189,9 +201,10 @@ class CatalogStore {
               ),
             );
         for (final b in x.barcodes) {
+          // insertOnConflictUpdate: a removed (inactive) code moves here.
           await db
               .into(db.barcodes)
-              .insert(
+              .insertOnConflictUpdate(
                 BarcodesCompanion.insert(
                   code: b.code.trim(),
                   presentationId: x.id,
@@ -252,6 +265,22 @@ class CatalogStore {
     units: await (db.select(db.units)..where((u) => u.active)).get(),
   );
 
+  /// Every category and brand, deactivated ones too (the Administrador
+  /// reactivates them), by name.
+  Stream<CatalogNames> watchNames() => db
+      .customSelect('SELECT 1', readsFrom: {db.categories, db.brands})
+      .watch()
+      .asyncMap(
+        (_) async => (
+          categories: await (db.select(
+            db.categories,
+          )..orderBy([(c) => OrderingTerm.asc(c.name)])).get(),
+          brands: await (db.select(
+            db.brands,
+          )..orderBy([(b) => OrderingTerm.asc(b.name)])).get(),
+        ),
+      );
+
   /// Products by name, internal code or exact barcode ('' lists them all),
   /// with their local stock.
   Stream<List<ProductSummary>> watchProducts(String query, {int limit = 200}) {
@@ -272,7 +301,7 @@ class CatalogStore {
           r"  OR p.internal_code LIKE ?2 ESCAPE '\' "
           '  OR EXISTS (SELECT 1 FROM barcodes c '
           '    JOIN product_presentations x ON x.id = c.presentation_id '
-          '    WHERE x.product_id = p.id AND c.code = ?1) '
+          '    WHERE x.product_id = p.id AND c.code = ?1 AND c.active) '
           'ORDER BY p.name COLLATE NOCASE LIMIT ?3',
           variables: [
             Variable.withString(q),
@@ -317,7 +346,7 @@ class CatalogStore {
     final ids = [for (final x in presentations) x.id];
     final codes = await (db.select(
       db.barcodes,
-    )..where((c) => c.presentationId.isIn(ids))).get();
+    )..where((c) => c.presentationId.isIn(ids) & c.active)).get();
     final lots = {
       for (final l in await (db.select(
         db.lots,

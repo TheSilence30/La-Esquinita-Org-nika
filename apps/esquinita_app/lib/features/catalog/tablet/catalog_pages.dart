@@ -10,6 +10,7 @@ import '../../../devices/feedback/scan_feedback.dart';
 import '../../../devices/scanner/camera_scan_view.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/catalog_providers.dart';
+import '../widgets/product_editing.dart';
 import '../widgets/product_sheet.dart';
 import '../widgets/register_view.dart';
 
@@ -122,13 +123,35 @@ class _TabletProductsPageState extends ConsumerState<TabletProductsPage> {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-            ),
-            onPressed: () => context.go('/escanear'),
-            icon: const Icon(Icons.add),
-            label: const Text('Registrar producto'),
+          child: Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  onPressed: () => context.go('/escanear'),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Registrar producto'),
+                ),
+              ),
+              if (ref.watch(currentSessionProvider)?.can('catalog.edit') ??
+                  false) ...[
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  key: const Key('catalog-names'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                  ),
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (_) => const CatalogNamesDialog(),
+                  ),
+                  icon: const Icon(Icons.category_outlined),
+                  label: const Text('Categorías y marcas'),
+                ),
+              ],
+            ],
           ),
         ),
         Expanded(
@@ -187,6 +210,7 @@ class TabletProductPage extends ConsumerWidget {
             AsyncData(value: final d?) => ProductSheet(
               detail: d,
               canViewCost: session?.can('catalog.view_cost') ?? false,
+              canEdit: session?.can('catalog.edit') ?? false,
             ),
             AsyncData() => const Center(child: Text('Producto no encontrado.')),
             _ => const Center(child: CircularProgressIndicator()),

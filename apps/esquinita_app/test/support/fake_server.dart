@@ -288,6 +288,13 @@ class FakeServer implements ServerApi {
   /// Device id → name, once renamed.
   final deviceNames = <String, String>{};
 
+  /// What the next `POST /catalog/edits` throw, one each (a dropped
+  /// connection, a refusal); with none left, `applied`.
+  final editFailures = <ApiException>[];
+
+  /// What `GET /catalog/price_changes` answers.
+  List<Map<String, Object?>> priceChanges = [];
+
   static Never _refuse(String error) =>
       throw ApiException(ApiFailure.rejected, '{"error":"$error"}');
 
@@ -373,6 +380,11 @@ class FakeServer implements ServerApi {
         if (body!['active'] case final bool a) devices[id] = a;
         if (body['name'] case final String n) deviceNames[id] = n;
         return const {};
+      case ('POST', ['catalog', 'edits']):
+        if (editFailures.isNotEmpty) throw editFailures.removeAt(0);
+        return const {'status': 'applied'};
+      case ('GET', ['catalog', final q]) when q.startsWith('price_changes?'):
+        return {'changes': priceChanges};
     }
     throw ApiException(ApiFailure.rejected, 'no route $method $path');
   }
