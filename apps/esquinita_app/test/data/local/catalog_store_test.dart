@@ -393,7 +393,7 @@ void main() {
     ]);
   });
 
-  test('a v2 database (Fase 1) upgrades to v4 and keeps its data', () async {
+  test('a v2 database (Fase 1) upgrades to v5 and keeps its data', () async {
     final dir = await Directory.systemTemp.createTemp('esq_mig');
     addTearDown(() => dir.delete(recursive: true));
     final file = File('${dir.path}/local.db');
@@ -415,6 +415,8 @@ void main() {
       'lots',
       'stock_balances',
       'stock_movements',
+      'count_drafts',
+      'count_draft_lines',
     ]) {
       await old.customStatement('DROP TABLE $t');
     }

@@ -335,6 +335,56 @@ class StockMovements extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// A physical count on this device (task 7). Open while [closedOpId] is
+/// null; at most one open per device. Applying it sends one
+/// `CloseInventoryCount` and stores its op here: nothing is deleted.
+@DataClassName('CountDraft')
+class CountDrafts extends Table {
+  TextColumn get id => text()();
+
+  /// `all`, `category` or `list` (CountScope).
+  TextColumn get scope => text()();
+  TextColumn get categoryId => text().nullable()();
+  DateTimeColumn get openedAt => dateTime()();
+  TextColumn get openedBy => text()();
+  TextColumn get closedOpId => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One product (and lot) of a count. [expectedMilli] is the local stock
+/// when it was counted (blind: shown only when closing). A lot found on
+/// the shelf that the system lacks has [newLotCode] (and its expiry).
+@DataClassName('CountDraftLine')
+class CountDraftLines extends Table {
+  TextColumn get id => text()();
+  TextColumn get countId => text()();
+  TextColumn get productId => text()();
+  TextColumn get lotId => text().nullable()();
+
+  /// `lot_id` or '' (SQLite keys treat NULLs as distinct).
+  TextColumn get lotKey => text()();
+  TextColumn get newLotCode => text().nullable()();
+  TextColumn get newLotExpiresOn => text().nullable()();
+  IntColumn get expectedMilli => integer()();
+  IntColumn get countedMilli => integer()();
+  DateTimeColumn get countedAt => dateTime()();
+  TextColumn get countedBy => text()();
+
+  /// The server's time of the last pull before counting (count_overlap).
+  DateTimeColumn get pulledAt => dateTime().nullable()();
+  TextColumn get movementId => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {countId, productId, lotKey},
+  ];
+}
+
 @DriftDatabase(
   tables: [
     LocalSettings,
@@ -359,6 +409,8 @@ class StockMovements extends Table {
     Lots,
     StockBalances,
     StockMovements,
+    CountDrafts,
+    CountDraftLines,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -369,8 +421,9 @@ class AppDatabase extends _$AppDatabase {
   // 1: the encrypted local.db (the Fase 0 unencrypted file is left where it
   // was). 2: local_sessions. 3: catalog and inventory (Fase 2).
   // 4: outbox.applied_seq (local stock until the pull brings it).
+  // 5: physical counts (task 7).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -394,6 +447,10 @@ class AppDatabase extends _$AppDatabase {
         await m.createIndex(stockMovementsProduct);
       }
       if (from < 4) await m.addColumn(outbox, outbox.appliedSeq);
+      if (from < 5) {
+        await m.createTable(countDrafts);
+        await m.createTable(countDraftLines);
+      }
     },
   );
 }

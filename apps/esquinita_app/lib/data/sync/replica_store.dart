@@ -101,6 +101,9 @@ class ReplicaStore {
   /// `seq.applied` covered by the last complete pull.
   static const coversAppliedKey = 'pull.covers_applied';
 
+  /// The server's time (ISO) of the last pull page.
+  static const serverTimeKey = 'pull.server_time';
+
   Future<String?> _setting(String key) async => (await (db.select(
     db.localSettings,
   )..where((s) => s.key.equals(key))).getSingleOrNull())?.value;
@@ -159,6 +162,15 @@ class ReplicaStore {
               lastPullAt: Value(now ?? DateTime.now()),
             ),
           );
+      // The server's clock at this pull: counts stamp their lines with it
+      // (count_overlap, task 7).
+      if (pull['server_time'] case final String t) {
+        await db
+            .into(db.localSettings)
+            .insertOnConflictUpdate(
+              LocalSettingsCompanion.insert(key: serverTimeKey, value: t),
+            );
+      }
       if (coversApplied != null && pull['more'] != true) {
         await db
             .into(db.localSettings)

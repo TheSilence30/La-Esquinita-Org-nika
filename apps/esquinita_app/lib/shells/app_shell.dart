@@ -35,6 +35,7 @@ const touchNav = [
 const _underMore = [
   '/mas',
   '/productos',
+  '/conteo',
   '/dashboard',
   '/caja',
   '/ajustes',
@@ -48,6 +49,7 @@ const desktopNav = [
   NavItem('Vender', Icons.shopping_basket_outlined, '/vender'),
   NavItem('Productos', Icons.qr_code_2, '/productos'),
   NavItem('Inventario', Icons.inventory_2_outlined, '/inventario'),
+  NavItem('Conteo físico', Icons.fact_check_outlined, '/conteo'),
   NavItem('Compras', Icons.local_shipping_outlined, '/compras'),
   NavItem('Pedidos', Icons.receipt_long_outlined, '/pedidos'),
   NavItem('Clientes', Icons.people_outline, '/clientes'),
