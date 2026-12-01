@@ -226,4 +226,4 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - Usa `FLAG_KEEP_SCREEN_ON` en la ventana, con el canal propio `ScreenChannel.kt` (`pe.esquinita/screen`), sin paquetes nuevos. Solo actúa con la app en primer plano: al bloquear la tablet o salir de la app, la pantalla se apaga como siempre.
 - **Comprobado en la tablet K70_PRO_US_A** (APK con `adb install -r`): la ventana de la app tiene `fl=KEEP_SCREEN_ON` según `dumpsys window`.
 - Pruebas: app 271 en verde; analizador sin observaciones. Nuevas: encendido por defecto en Android y aplicado al abrir; apagado se conserva al reiniciar; en Windows no hace nada; el interruptor en Ajustes. Una prueba existente detectó que la pestaña aparecía también para Trabajo; se corrigió.
-- **Pendiente de prueba en dispositivo (usuario):** con la app abierta y sin tocar la tablet, la pantalla no se apaga y un precio cambiado en la PC llega solo en menos de un minuto; al bloquearla, se apaga normal.
+- **Probado por el usuario en la tablet (2026-12-01):** con la app abierta y sin tocarla, la pantalla no se apagó y el precio cambiado en la PC llegó solo; al bloquearla, se apagó normal.
