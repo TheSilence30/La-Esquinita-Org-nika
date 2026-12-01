@@ -287,3 +287,14 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
   - kardex sin conexión con «Pendiente de sincronizar»;
   - al reconectar, todo llegó al servidor sin tocar nada;
   - kardex en la PC con todos los movimientos, quién autorizó y el saldo.
+
+### 2026-12-01 — PR #35 fusionado; tarea 7: plan aprobado
+
+- PR #35 aprobado y fusionado (`d5a92bf`).
+- Tarea 7 (conteo físico): plan aprobado con las tres recomendaciones. Rama `phase-2/inventory-count`; **el PR queda abierto para la revisión del usuario**.
+  - **Más → Conteo físico** hasta la tarea 8.
+  - Productos no contados **sin cambio**; «No hay (0)» marca un cero.
+  - **Conteo a ciegas**: el esperado no se ve al contar, solo en el cierre.
+  - El conteo abierto vive en el equipo (base local) y se envía completo al aplicar (`CloseInventoryCount`). Alcance: todo el local, una categoría o una lista libre. Un solo conteo abierto por equipo; se cierra en ese equipo, con la sesión del Administrador o con su PIN.
+  - Cada línea guarda su esperado (stock local al contarla), `counted_at`, `counted_by` y `pulled_at` (hora del servidor de la última bajada). El servidor marca `count_overlap` si llegaron después movimientos de otros equipos de ese producto y lote hechos antes de contar.
+  - **Ajuste del usuario a «Sumar»:** si desde el primer conteo de ese producto (y lote) su stock local cambió (ventas, ajustes, o movimientos de otros equipos que llegaron con la bajada), no se ofrece «Sumar». Se muestra «Hubo movimientos de este producto desde que se contó; vuelve a contarlo completo» y solo se permite «Reemplazar», que toma el esperado de nuevo. Sin movimientos en medio, «Sumar» sigue igual. Lleva la prueba de los dos casos.
