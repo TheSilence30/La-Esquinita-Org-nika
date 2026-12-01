@@ -166,3 +166,16 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - El usuario aprobó el PR #29. Una ejecución de la CI falló al descargar `libsqlcipher` (`618 jwt:expired`, fallo de red de GitHub, no del código); se relanzó, pasó, y se fusionó en `main` (`cd35aee`).
 - **Spike 2, probado por el usuario en la PC (2026-12-01)** con la app Windows en release: lector USB en Registrar (código nuevo → formulario, existente → ficha), en la búsqueda de Productos (F2), 5 productos seguidos rápido sin perder lecturas, y el producto creado en la PC apareció en la tablet al sincronizar. «Sí me fue bien».
 - **Siguiente paso:** la **tarea 5** (editar producto, presentaciones, códigos y precios en línea, con `price_changes`), solo cuando el usuario lo indique.
+
+### 2026-12-01 — Tarea 5: plan aprobado
+
+- PR #30 aprobado y fusionado (`cb727ff`). Rama `phase-2/product-editing`; **el PR queda abierto para la revisión del usuario** (los cambios de precio afectan las ventas).
+- Plan aprobado con estas decisiones del usuario:
+  - **solo en línea y solo el Administrador** (`catalog.edit`), cada cambio en una transacción con su auditoría; luego la app sincroniza;
+  - unidad base y «controla lotes» **bloqueados siempre**; el factor de una presentación existente tampoco cambia (se desactiva y se crea otra); la base no se desactiva;
+  - códigos: agregar, quitar (se desactiva) y reasignar uno quitado;
+  - cada cambio de precio en `price_changes` y `audit_log` `catalog.change_price`, en la misma transacción; **motivo opcional**; aviso si queda bajo el costo promedio; historial de precios en la ficha;
+  - **categorías y marcas** (crear, renombrar, desactivar) entran en esta tarea;
+  - cada edición lleva un **`request_id`** (UUID de la app): si el servidor ya la aplicó, responde lo mismo que la primera vez, no «el producto cambió»;
+  - **desactivar un producto con stock** se permite, con un aviso que muestra su stock.
+- **Bajada sin pendientes**: el usuario pidió una cada 2 min, pero ya existe una cada **60 s** con alguien dentro (Fase 1, 2026-11-25), además de al volver al primer plano y tras cada operación. **Decisión del usuario: se queda en 60 s**, con una prueba de que un precio editado llega a otro equipo quieto sin que nadie toque nada.
