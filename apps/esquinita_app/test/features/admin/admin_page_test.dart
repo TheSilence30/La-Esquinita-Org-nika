@@ -147,6 +147,22 @@ void main() {
     expect(pc, findsNothing);
     await tap(tester, find.text('Mostrar desactivados (1)'));
     expect(find.descendant(of: pc, matching: find.text('Reactivar')), findsOne);
+
+    // Reactivating warns that its adjustments made meanwhile still apply.
+    await tap(
+      tester,
+      find.descendant(of: pc, matching: find.text('Reactivar')),
+    );
+    expect(server.devices['d-pc'], isTrue);
+    expect(
+      find.text(
+        'Si este equipo hizo ajustes mientras estuvo de baja, se aplicarán '
+        'al sincronizar. Revisa el kardex después.',
+      ),
+      findsOne,
+    );
+    await tap(tester, find.text('Entendido'));
+    expect(find.byKey(const Key('reactivated-notice')), findsNothing);
   });
 
   testWidgets('Equipos: a tap renames the device', (tester) async {
