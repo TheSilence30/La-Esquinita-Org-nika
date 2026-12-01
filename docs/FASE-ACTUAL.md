@@ -164,5 +164,5 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 ### 2026-12-01 — PR #29 fusionado; lector USB probado
 
 - El usuario aprobó el PR #29. Una ejecución de la CI falló al descargar `libsqlcipher` (`618 jwt:expired`, fallo de red de GitHub, no del código); se relanzó, pasó, y se fusionó en `main` (`cd35aee`).
-- **Spike 2, probado por el usuario en la PC (2026-12-01)** con la app Windows en release: lector USB en Registrar (código nuevo → formulario, existente → ficha) y en la búsqueda de Productos (F2). «Sí me fue bien».
+- **Spike 2, probado por el usuario en la PC (2026-12-01)** con la app Windows en release: lector USB en Registrar (código nuevo → formulario, existente → ficha), en la búsqueda de Productos (F2), 5 productos seguidos rápido sin perder lecturas, y el producto creado en la PC apareció en la tablet al sincronizar. «Sí me fue bien».
 - **Siguiente paso:** la **tarea 5** (editar producto, presentaciones, códigos y precios en línea, con `price_changes`), solo cuando el usuario lo indique.
