@@ -7,7 +7,7 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - [x] 1. PR #25, aprobado y fusionado. Migraciones y seed del catálogo e inventario (`modelo-datos.md` §2.1–2.2; unidades `und`, `kg`, `l` y las 6 categorías de ejemplo), con pruebas contra PostgreSQL
 - [x] 2. PR #26, aprobado y fusionado. Core: presentaciones y conversión, validación de códigos (dígito verificador, formatos, daño de Excel), saldo por movimientos y FEFO. **Pedido del usuario:** `product_costs.on_hand_milli` se actualiza en la misma transacción que cada movimiento, con una prueba de que siempre coincide con la suma de `stock_balances` del producto
 - [x] 3. PR #27, aprobado y fusionado. `CreateProduct` en el servidor y en la app (outbox, `duplicate_barcode`), bajada del catálogo y réplicas en drift
-- [ ] 4. Pantallas de Productos y Registrar por escaneo (tablet y PC), con stock inicial. **Pedido del usuario:** índice sobre `version` en cada tabla replicada, para que la bajada no recorra tablas completas
+- [x] 4. PR #29, aprobado y fusionado. Pantallas de Productos y Registrar por escaneo (tablet y PC), con stock inicial. **Pedido del usuario:** índice sobre `version` en cada tabla replicada, para que la bajada no recorra tablas completas
 - [ ] 5. Editar producto, presentaciones, códigos y precios en línea (Administrador, `price_changes`)
 - [ ] 6. Stock local, kardex, `AdjustStock` (ajustes y mermas) y PIN de Administrador para autorizar. **Vuelve aquí «Agregar lote nuevo»** al escanear un producto existente (entrada con lote, vencimiento y cantidad); en la Fase 4 también entra por las recepciones
 - [ ] 7. Conteo físico por escaneo y `CloseInventoryCount`
@@ -18,7 +18,7 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 ## Pendientes heredados
 
 - [ ] Prueba en dispositivo del escáner de venta con la cámara real (prototipo, Fase 0)
-- [ ] Spike 2 (lector USB), antes de la Fase 3
+- [x] Spike 2 (lector USB): probado por el usuario en la PC el 2026-12-01
 - [ ] Spike 5 (A4 para reportes), con la Fase 6
 - [ ] Regenerar el token de decolecta antes de producción
 - [ ] Imágenes de producto (decisión del usuario: después de la Fase 2)
@@ -159,4 +159,10 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - CI del PR #29 en verde. Servidor recompilado con las migraciones de la Fase 2 (`192.168.18.12:8080`). APK de depuración instalado con `adb install -r` (permiso del usuario) en la tablet **K70_PRO_US_A**.
 - **Probado por el usuario (2026-12-01):** Registrar por escaneo y Productos. «Todo funciona bien».
 - **Observación del usuario:** un producto registrado no aparece en **Inventario** ni se puede **vender** (captura: «Código 7758599000668 no registrado» en Vender). Causa: Vender e Inventario siguen siendo el **prototipo de la Fase 0** (`lib/prototype/demo_store.dart`), con datos de demostración en memoria; no leen el catálogo real. Inventario real: tareas 6–8; venta real: Fase 3. **Decisión del usuario: dejarlo así**; el plan no cambia.
-- Pendiente: la aprobación del PR #29 por el usuario y el lector USB en la PC (Spike 2).
+- El usuario agregó la regla «Responde siempre en español» a CLAUDE.md §12.
+
+### 2026-12-01 — PR #29 fusionado; lector USB probado
+
+- El usuario aprobó el PR #29. Una ejecución de la CI falló al descargar `libsqlcipher` (`618 jwt:expired`, fallo de red de GitHub, no del código); se relanzó, pasó, y se fusionó en `main` (`cd35aee`).
+- **Spike 2, probado por el usuario en la PC (2026-12-01)** con la app Windows en release: lector USB en Registrar (código nuevo → formulario, existente → ficha), en la búsqueda de Productos (F2), 5 productos seguidos rápido sin perder lecturas, y el producto creado en la PC apareció en la tablet al sincronizar. «Sí me fue bien».
+- **Siguiente paso:** la **tarea 5** (editar producto, presentaciones, códigos y precios en línea, con `price_changes`), solo cuando el usuario lo indique.
