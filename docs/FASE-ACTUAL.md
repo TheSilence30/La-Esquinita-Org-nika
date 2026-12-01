@@ -8,7 +8,7 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - [x] 2. PR #26, aprobado y fusionado. Core: presentaciones y conversión, validación de códigos (dígito verificador, formatos, daño de Excel), saldo por movimientos y FEFO. **Pedido del usuario:** `product_costs.on_hand_milli` se actualiza en la misma transacción que cada movimiento, con una prueba de que siempre coincide con la suma de `stock_balances` del producto
 - [x] 3. PR #27, aprobado y fusionado. `CreateProduct` en el servidor y en la app (outbox, `duplicate_barcode`), bajada del catálogo y réplicas en drift
 - [x] 4. PR #29, aprobado y fusionado. Pantallas de Productos y Registrar por escaneo (tablet y PC), con stock inicial. **Pedido del usuario:** índice sobre `version` en cada tabla replicada, para que la bajada no recorra tablas completas
-- [ ] 5. PR #31 abierto, pendiente de la revisión del usuario. Editar producto, presentaciones, códigos y precios en línea (Administrador, `price_changes`), y categorías y marcas
+- [x] 5. PR #31, aprobado y fusionado. Editar producto, presentaciones, códigos y precios en línea (Administrador, `price_changes`), y categorías y marcas
 - [ ] 6. Stock local, kardex, `AdjustStock` (ajustes y mermas) y PIN de Administrador para autorizar. **Vuelve aquí «Agregar lote nuevo»** al escanear un producto existente (entrada con lote, vencimiento y cantidad); en la Fase 4 también entra por las recepciones
 - [ ] 7. Conteo físico por escaneo y `CloseInventoryCount`
 - [ ] 8. Alertas en Inventario (bajo, agotado, por vencer, vencido; anticipación configurable)
@@ -208,3 +208,14 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - Se corrigió en las pruebas un desborde de la fila de búsqueda en la PC: allí «Categorías y marcas» es un botón de ícono con su descripción emergente.
 - Se mantiene «Editar» del prototipo de Inventario, porque Vender e Inventario siguen siendo el prototipo (decisión del usuario, 2026-12-01). **Para la Fase 3:** la venta real debe ignorar productos, presentaciones y códigos desactivados.
 - **Pendiente de prueba en dispositivo**: editar precios en la PC y ver que llegan solos a la tablet; quitar y reasignar un código con el lector USB y con la cámara (Registrar).
+
+### 2026-12-01 — PR #31 fusionado; tarea 5 probada en los equipos
+
+- El usuario revisó y aprobó el PR #31; se fusionó en `main` (`da116e4`) con la CI en verde.
+- Migración `20261201000001_catalog_edits.sql` aplicada, servidor recompilado y reiniciado (`192.168.18.12:8080`). APK instalado en la tablet K70_PRO_US_A con `adb install -r` y app Windows en release.
+- **Probado por el usuario (2026-12-01), todos los pasos bien:** editar un producto; cambiar un precio y uno por debajo del costo (con su aviso); historial de precios; desactivar una presentación; quitar un código; crear y renombrar una categoría; Trabajo sin ediciones.
+- **Hallazgo: el precio no llegaba solo a la tablet quieta.**
+  - **Medido:** la pantalla de la tablet se apaga sola a los 60 s (`screen_off_timeout`), lo mismo que tarda la ronda sin pendientes. Con la pantalla apagada, la tablet no hizo ninguna conexión con el servidor en 3 minutos.
+  - **Causa:** con la pantalla apagada, Android pausa la app y no sincroniza. Al encenderla, la app vuelve al primer plano y sincroniza de inmediato. Como las dos cuentas de 60 s empiezan con el último toque, la pantalla se apaga justo antes de la bajada. Usando la tablet, la pantalla no se apaga y los cambios llegan en simultáneo (confirmado por el usuario).
+  - **Decisión del usuario:** mantener la pantalla encendida mientras la app está en primer plano, solo en Android. Será un ajuste «Mantener pantalla encendida» en Más → Ajustes, encendido por defecto en la tablet, con `FLAG_KEEP_SCREEN_ON` desde Kotlin y sin paquetes nuevos. Al bloquear la tablet o salir de la app, la pantalla se apaga como siempre. Va en un PR propio.
+- **Nota técnica:** dart_frog en Windows genera mal `build/pubspec_overrides.yaml` (ruta `C:\C:\…`). No afecta, porque el servidor se arranca desde `apps/server` con su propia resolución de paquetes.
