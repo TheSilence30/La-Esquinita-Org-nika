@@ -219,3 +219,11 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
   - **Causa:** con la pantalla apagada, Android pausa la app y no sincroniza. Al encenderla, la app vuelve al primer plano y sincroniza de inmediato. Como las dos cuentas de 60 s empiezan con el último toque, la pantalla se apaga justo antes de la bajada. Usando la tablet, la pantalla no se apaga y los cambios llegan en simultáneo (confirmado por el usuario).
   - **Decisión del usuario:** mantener la pantalla encendida mientras la app está en primer plano, solo en Android. Será un ajuste «Mantener pantalla encendida» en Más → Ajustes, encendido por defecto en la tablet, con `FLAG_KEEP_SCREEN_ON` desde Kotlin y sin paquetes nuevos. Al bloquear la tablet o salir de la app, la pantalla se apaga como siempre. Va en un PR propio.
 - **Nota técnica:** dart_frog en Windows genera mal `build/pubspec_overrides.yaml` (ruta `C:\C:\…`). No afecta, porque el servidor se arranca desde `apps/server` con su propia resolución de paquetes.
+
+### 2026-12-01 — «Mantener pantalla encendida» (tablet)
+
+- Ajustes → **Este equipo** → «Mantener pantalla encendida». Solo existe en Android y solo lo ve el Administrador, como el resto de Ajustes. Viene **encendido por defecto** y se guarda en el equipo (`local_settings`, `device.keep_screen_on`), así que se aplica desde que abre la app, también en la pantalla de ingreso.
+- Usa `FLAG_KEEP_SCREEN_ON` en la ventana, con el canal propio `ScreenChannel.kt` (`pe.esquinita/screen`), sin paquetes nuevos. Solo actúa con la app en primer plano: al bloquear la tablet o salir de la app, la pantalla se apaga como siempre.
+- **Comprobado en la tablet K70_PRO_US_A** (APK con `adb install -r`): la ventana de la app tiene `fl=KEEP_SCREEN_ON` según `dumpsys window`.
+- Pruebas: app 271 en verde; analizador sin observaciones. Nuevas: encendido por defecto en Android y aplicado al abrir; apagado se conserva al reiniciar; en Windows no hace nada; el interruptor en Ajustes. Una prueba existente detectó que la pestaña aparecía también para Trabajo; se corrigió.
+- **Pendiente de prueba en dispositivo (usuario):** con la app abierta y sin tocar la tablet, la pantalla no se apaga y un precio cambiado en la PC llega solo en menos de un minuto; al bloquearla, se apaga normal.
