@@ -9,7 +9,7 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - [x] 3. PR #27, aprobado y fusionado. `CreateProduct` en el servidor y en la app (outbox, `duplicate_barcode`), bajada del catálogo y réplicas en drift
 - [x] 4. PR #29, aprobado y fusionado. Pantallas de Productos y Registrar por escaneo (tablet y PC), con stock inicial. **Pedido del usuario:** índice sobre `version` en cada tabla replicada, para que la bajada no recorra tablas completas
 - [x] 5. PR #31, aprobado y fusionado. Editar producto, presentaciones, códigos y precios en línea (Administrador, `price_changes`), y categorías y marcas
-- [ ] 6. PR #34 abierto, pendiente de la revisión del usuario. Stock local, kardex, `AdjustStock` (ajustes y mermas) y PIN de Administrador para autorizar. **Vuelve aquí «Agregar lote nuevo»** al escanear un producto existente (entrada con lote, vencimiento y cantidad); en la Fase 4 también entra por las recepciones
+- [x] 6. PR #34, aprobado y fusionado. Stock local, kardex, `AdjustStock` (ajustes y mermas) y PIN de Administrador para autorizar. **Vuelve aquí «Agregar lote nuevo»** al escanear un producto existente (entrada con lote, vencimiento y cantidad); en la Fase 4 también entra por las recepciones
 - [ ] 7. Conteo físico por escaneo y `CloseInventoryCount`
 - [ ] 8. Alertas en Inventario (bajo, agotado, por vencer, vencido; anticipación configurable)
 - [ ] 9. Carga masiva CSV en la PC (vista previa, errores, confirmación) y etiquetas en la Éterma 58 mm
@@ -270,3 +270,20 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
   - app: autorizadores y PIN (mismo contador, sin 7 días); almacén (stock local, merma, lotes obligatorios); kardex con y sin conexión, y rechazado; pantallas (lote nuevo de Trabajo, fecha o lote inválidos, «¿Son de este lote?», costo del Administrador, merma con PIN incorrecto y correcto, sin Administrador en el equipo, negativo, kardex sin conexión).
 - **Pendiente de prueba en dispositivo**: lote nuevo y merma con PIN en la tablet sin conexión, y su llegada al servidor al reconectar; kardex en la PC con los movimientos de la tablet.
 - Para el usuario: un equipo dado de baja no puede enviar nada (403). Si se **reactiva**, sus ajustes con PIN hechos mientras estuvo de baja se aplicarían, porque el equipo ya está activo. Rechazarlos exigiría guardar cuándo se dio de baja y confiar en el reloj del equipo; se revisa si el usuario lo pide.
+
+### 2026-12-01 — PR #34 fusionado; aviso al reactivar un equipo
+
+- El usuario revisó y aprobó el PR #34; se fusionó en `main` (`e7df7bf`) con la CI en verde.
+- **Equipo reactivado (decisión del usuario): no se hace la regla más estricta.** Al tocar «Reactivar» en Ajustes → Equipos aparece el aviso «Si este equipo hizo ajustes mientras estuvo de baja, se aplicarán al sincronizar. Revisa el kardex después.» Tiene su prueba en `admin_page_test`.
+
+### 2026-12-01 — Tarea 6 probada en los equipos
+
+- Servidor recompilado y reiniciado (`192.168.18.12:8080`; sin migraciones pendientes). APK instalado en la tablet K70_PRO_US_A con `adb install -r` y app Windows en release, las dos con el aviso del PR #35.
+- **Dato de prueba autorizado por el usuario:** como la app aún no crea stock «sin lote» (llega con las ventas, Fase 3), se agregó en la base de desarrollo una **venta de prueba sin lote de 3 und** de «Yogurt Prueba» (movimiento `sale`, Trabajo, Tablet Principal, motivo «Venta de prueba sin lote (tarea 6, autorizada por el usuario)»). No se borra: queda en el kardex como rastro de la prueba.
+- **Probado por el usuario (2026-12-01), todo bien**, en la tablet sin conexión y como Trabajo:
+  - «Agregar lote nuevo» L-2 de 12 und, sin PIN y sin el campo de costo;
+  - «¿Son de este lote?» → Sí: el stock sin lote quedó en 0 y L-2 con 9;
+  - «Merma: dañado» de 1 und de LT-1 con el PIN del Administrador (primero uno incorrecto, luego el correcto);
+  - kardex sin conexión con «Pendiente de sincronizar»;
+  - al reconectar, todo llegó al servidor sin tocar nada;
+  - kardex en la PC con todos los movimientos, quién autorizó y el saldo.

@@ -122,6 +122,27 @@ class _DeviceTile extends ConsumerWidget {
       done: active ? 'Equipo reactivado.' : 'Equipo dado de baja.',
     );
     if (ok) ref.invalidate(adminDevicesProvider);
+    // Its PIN-authorized adjustments made while out of service still apply
+    // (user, 2026-12-01: no stricter rule, a notice).
+    if (ok && active && context.mounted) {
+      await showDialog<void>(
+        context: context,
+        builder: (d) => AlertDialog(
+          key: const Key('reactivated-notice'),
+          title: Text('«${device.name}» reactivado'),
+          content: const Text(
+            'Si este equipo hizo ajustes mientras estuvo de baja, se '
+            'aplicarán al sincronizar. Revisa el kardex después.',
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(d),
+              child: const Text('Entendido'),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   Future<bool> _confirm(BuildContext context) async =>
