@@ -1,5 +1,6 @@
 import 'package:esquinita_core/esquinita_core.dart';
 import 'package:esquinita_server/catalog/create_product.dart';
+import 'package:esquinita_server/inventory/adjust_stock.dart';
 import 'package:postgres/postgres.dart';
 
 /// Applies pushed commands idempotently (ADR-0002).
@@ -99,6 +100,9 @@ class PushService {
         case CreateProduct.type:
           CreateProduct.fromPayload(c.payload);
           return (PushStatus.applied, null);
+        case AdjustStock.type:
+          AdjustStock.fromPayload(c.payload);
+          return (PushStatus.applied, null);
         default:
           return (PushStatus.rejected, 'unknown command type: ${c.type}');
       }
@@ -115,6 +119,9 @@ class PushService {
   }) async {
     if (c.type == CreateProduct.type) {
       return applyCreateProduct(tx, c, CreateProduct.fromPayload(c.payload));
+    }
+    if (c.type == AdjustStock.type) {
+      return applyAdjustStock(tx, c, AdjustStock.fromPayload(c.payload));
     }
     final op = SpikeOperation.fromPayload(c.payload);
     await tx.execute(

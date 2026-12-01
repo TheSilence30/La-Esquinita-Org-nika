@@ -227,3 +227,15 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - **Comprobado en la tablet K70_PRO_US_A** (APK con `adb install -r`): la ventana de la app tiene `fl=KEEP_SCREEN_ON` según `dumpsys window`.
 - Pruebas: app 271 en verde; analizador sin observaciones. Nuevas: encendido por defecto en Android y aplicado al abrir; apagado se conserva al reiniciar; en Windows no hace nada; el interruptor en Ajustes. Una prueba existente detectó que la pestaña aparecía también para Trabajo; se corrigió.
 - **Probado por el usuario en la tablet (2026-12-01):** con la app abierta y sin tocarla, la pantalla no se apagó y el precio cambiado en la PC llegó solo; al bloquearla, se apagó normal.
+
+### 2026-12-01 — Tarea 6: plan aprobado
+
+- Rama `phase-2/stock-adjustments`; **el PR queda abierto para la revisión del usuario** (toca el stock y la autorización con PIN).
+- Decisiones del usuario:
+  - **Entradas sin PIN:** «Agregar lote nuevo» e «Ingreso» los hace Trabajo sin PIN (decisión del 2026-11-19: Trabajo registra lotes al recibir mercadería). El **PIN del Administrador se pide solo para salidas**: mermas y correcciones que bajan el stock.
+  - **PIN para autorizar:** se comprueba en el equipo (Argon2id) con el mismo contador de 5 intentos y sin la regla de los 7 días. El comando lleva `authorized_by`. El servidor lo acepta solo si ese usuario está activo, tiene `inventory.adjust`, entró alguna vez con contraseña en ese equipo (`refresh_tokens`) y **el equipo está activo** (equipo perdido). Si no, rechaza el ajuste sin tocar el stock.
+  - **Motivos:** Ingreso sin compra, Corrección de stock, Merma: dañado, Merma: vencido, Merma: otro, Asignar a lote, **Consumo interno** y **Degustación / muestra**.
+  - **Costo al agregar un lote:** campo opcional, solo visible y editable con `catalog.view_cost`. Si se llena, actualiza el costo promedio igual que una recepción (§3.4). Si queda vacío o lo hace Trabajo, el costo no cambia.
+  - «¿Son de este lote?» cuando el producto tiene stock sin lote: dos líneas «Asignar a lote» que no cambian el total.
+  - **Kardex** en línea desde el servidor (todos los equipos), con los movimientos de este equipo aún no sincronizados marcados «Pendiente de sincronizar»; sin conexión, solo los de este equipo.
+  - **Conteo (tarea 7):** diseño aprobado, con la diferencia contado − esperado, el esperado tomado al contar cada producto y el conflicto `count_overlap`.
