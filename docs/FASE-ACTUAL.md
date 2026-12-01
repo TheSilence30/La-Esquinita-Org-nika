@@ -10,7 +10,7 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - [x] 4. PR #29, aprobado y fusionado. Pantallas de Productos y Registrar por escaneo (tablet y PC), con stock inicial. **Pedido del usuario:** índice sobre `version` en cada tabla replicada, para que la bajada no recorra tablas completas
 - [x] 5. PR #31, aprobado y fusionado. Editar producto, presentaciones, códigos y precios en línea (Administrador, `price_changes`), y categorías y marcas
 - [x] 6. PR #34, aprobado y fusionado. Stock local, kardex, `AdjustStock` (ajustes y mermas) y PIN de Administrador para autorizar. **Vuelve aquí «Agregar lote nuevo»** al escanear un producto existente (entrada con lote, vencimiento y cantidad); en la Fase 4 también entra por las recepciones
-- [ ] 7. PR #36 abierto, pendiente de la revisión del usuario. Conteo físico por escaneo y `CloseInventoryCount`
+- [x] 7. PR #36, aprobado y fusionado. Conteo físico por escaneo y `CloseInventoryCount`
 - [ ] 8. Alertas en Inventario (bajo, agotado, por vencer, vencido; anticipación configurable)
 - [ ] 9. Carga masiva CSV en la PC (vista previa, errores, confirmación) y etiquetas en la Éterma 58 mm
 - [ ] 10. Prueba de aceptación con el usuario: 50 productos reales (mitad por escaneo, mitad por CSV), conteo de 20 por escaneo, kardex; informe en `docs/informes/fase-2.md`
@@ -320,3 +320,17 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
   - servidor contra PostgreSQL: diferencias a movimientos (sin diferencia, ninguno; «No hay (0)»); reenvío duplicado; lote encontrado y «sin lote»; Trabajo con y sin PIN; `count_overlap` (sí con un movimiento llegado después, no con uno ya conocido); lote en un producto sin lotes;
   - app: esperado y hora del servidor por línea; un solo conteo abierto; **«Sumar» sin movimientos en medio y bloqueado con un movimiento local o uno que llegó en la bajada**; «Reemplazar» que toma el esperado de nuevo; «Falta contar» por alcance; cierre (comando, movimientos locales, conteo cerrado sin borrar, lote nuevo); sobrevive al reinicio; migración v4 → v5; pantallas (a ciegas con caja de 12, «Sumar», solo «Reemplazar» tras un movimiento, «No hay (0)» y cierre con PIN sin costos, Administrador con costos y sin PIN).
 - **Pendiente de prueba en dispositivo**: un conteo en la tablet con la cámara y en la PC con el lector USB, con un conteo abierto de un día para otro, y un `count_overlap` real con dos equipos.
+
+### 2026-12-02 — PR #36 fusionado; siguiente paso
+
+- El usuario revisó y aprobó el PR #36 (conteo físico); se fusionó en `main` (`284e8c1`) con la CI en verde.
+- El usuario pidió **no preparar todavía** la prueba en los equipos. El servidor quedó apagado.
+- **Siguiente paso exacto:**
+  1. Aplicar la migración `20261201000002_inventory_count_lines.sql` a la base de desarrollo (`docker compose run --rm dbmate up`).
+  2. Recompilar el servidor (`dart_frog build`) y arrancarlo con `.env` en `192.168.18.12:8080`.
+  3. Instalar el APK en la tablet con `adb install -r` (conserva los datos; nunca `flutter drive` ni desinstalar) y compilar la app de Windows.
+  4. Probar con el usuario:
+     - el conteo en la **tablet con la cámara** y en la **PC con el lector USB**;
+     - un **conteo abierto de un día para otro**;
+     - un **`count_overlap` con dos equipos**: un movimiento en la PC mientras la tablet cuenta sin haber bajado ese cambio.
+  5. Después, la **tarea 8** (alertas en Inventario: bajo, agotado, por vencer, vencido; anticipación configurable), con su plan antes de programar.
