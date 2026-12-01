@@ -149,6 +149,7 @@ Roles por vistas (aprobado el 2026-11-17): **Administrador** (ve y hace todo) y 
 
 Por cada fase: revisar requisitos → definir alcance → diseñar → implementar → **probar** → documentar → **pedir aprobación**. No empezar la siguiente fase sin criterios de aceptación cumplidos.
 
+- **Responde siempre en español (Perú)**, en todos los mensajes al usuario, sin excepción.
 - Antes de programar, resume el plan de la tarea y los archivos que tocarás.
 - Toda regla de negocio lleva prueba automática (stock, ventas, caja, deudas, sync, correlativos).
 - **No afirmar que algo funciona sin haberlo ejecutado. No inventar resultados de pruebas. No ignorar errores.** Lo que requiera hardware (tablet, impresora, lector) se marca "pendiente de prueba en dispositivo" hasta que el usuario lo confirme.
