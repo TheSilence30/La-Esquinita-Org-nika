@@ -12,6 +12,7 @@ import 'features/auth/application/auth_providers.dart';
 import 'features/auth/widgets/key_lost_page.dart';
 import 'features/auth/widgets/login_page.dart';
 import 'features/auth/widgets/setup_page.dart';
+import 'features/settings/application/device_settings.dart';
 import 'features/sync/widgets/sync_chip.dart';
 import 'prototype/demo_store.dart';
 import 'prototype/widgets/notice.dart';
@@ -85,6 +86,8 @@ class AuthGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Applies "Mantener pantalla encendida" from the start, login included.
+    ref.watch(keepScreenOnProvider);
     final registered = ref.watch(deviceRegisteredProvider);
     final session = ref.watch(currentSessionProvider);
     return switch (registered) {
