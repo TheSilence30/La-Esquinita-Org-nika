@@ -6,6 +6,7 @@ import 'form_factor.dart';
 import '../features/admin/widgets/admin_page.dart';
 import '../features/catalog/desktop/catalog_pages.dart';
 import '../features/catalog/tablet/catalog_pages.dart';
+import '../features/inventory/widgets/count_page.dart';
 import '../prototype/cash/cash_page.dart';
 import '../prototype/checkout/checkout_view.dart';
 import '../prototype/checkout/sale_done.dart';
@@ -69,6 +70,7 @@ GoRouter buildRouter(DemoStore store) => GoRouter(
           ),
         ),
         _page('/inventario', (_) => const InventoryPage()),
+        _page('/conteo', (_) => const CountPage()),
         _page(
           '/pedidos',
           (_) => const ComingSoon('Notas de pedido', phase: 'Fase 3'),

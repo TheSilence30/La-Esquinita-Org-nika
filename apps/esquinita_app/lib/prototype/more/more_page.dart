@@ -36,6 +36,12 @@ class MorePage extends StatelessWidget {
           onTap: () => context.go('/productos'),
         ),
         ListTile(
+          leading: const Icon(Icons.fact_check_outlined),
+          title: const Text('Conteo físico'),
+          subtitle: const Text('Contar por escaneo y aplicar diferencias'),
+          onTap: () => context.go('/conteo'),
+        ),
+        ListTile(
           leading: const Icon(Icons.point_of_sale),
           title: const Text('Caja: arqueo y cierre'),
           onTap: () => context.go('/caja'),

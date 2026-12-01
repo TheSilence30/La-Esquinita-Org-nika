@@ -10,7 +10,7 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - [x] 4. PR #29, aprobado y fusionado. Pantallas de Productos y Registrar por escaneo (tablet y PC), con stock inicial. **Pedido del usuario:** índice sobre `version` en cada tabla replicada, para que la bajada no recorra tablas completas
 - [x] 5. PR #31, aprobado y fusionado. Editar producto, presentaciones, códigos y precios en línea (Administrador, `price_changes`), y categorías y marcas
 - [x] 6. PR #34, aprobado y fusionado. Stock local, kardex, `AdjustStock` (ajustes y mermas) y PIN de Administrador para autorizar. **Vuelve aquí «Agregar lote nuevo»** al escanear un producto existente (entrada con lote, vencimiento y cantidad); en la Fase 4 también entra por las recepciones
-- [ ] 7. Conteo físico por escaneo y `CloseInventoryCount`
+- [ ] 7. PR #36 abierto, pendiente de la revisión del usuario. Conteo físico por escaneo y `CloseInventoryCount`
 - [ ] 8. Alertas en Inventario (bajo, agotado, por vencer, vencido; anticipación configurable)
 - [ ] 9. Carga masiva CSV en la PC (vista previa, errores, confirmación) y etiquetas en la Éterma 58 mm
 - [ ] 10. Prueba de aceptación con el usuario: 50 productos reales (mitad por escaneo, mitad por CSV), conteo de 20 por escaneo, kardex; informe en `docs/informes/fase-2.md`
@@ -287,3 +287,36 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
   - kardex sin conexión con «Pendiente de sincronizar»;
   - al reconectar, todo llegó al servidor sin tocar nada;
   - kardex en la PC con todos los movimientos, quién autorizó y el saldo.
+
+### 2026-12-01 — PR #35 fusionado; tarea 7: plan aprobado
+
+- PR #35 aprobado y fusionado (`d5a92bf`).
+- Tarea 7 (conteo físico): plan aprobado con las tres recomendaciones. Rama `phase-2/inventory-count`; **el PR queda abierto para la revisión del usuario**.
+  - **Más → Conteo físico** hasta la tarea 8.
+  - Productos no contados **sin cambio**; «No hay (0)» marca un cero.
+  - **Conteo a ciegas**: el esperado no se ve al contar, solo en el cierre.
+  - El conteo abierto vive en el equipo (base local) y se envía completo al aplicar (`CloseInventoryCount`). Alcance: todo el local, una categoría o una lista libre. Un solo conteo abierto por equipo; se cierra en ese equipo, con la sesión del Administrador o con su PIN.
+  - Cada línea guarda su esperado (stock local al contarla), `counted_at`, `counted_by` y `pulled_at` (hora del servidor de la última bajada). El servidor marca `count_overlap` si llegaron después movimientos de otros equipos de ese producto y lote hechos antes de contar.
+  - **Ajuste del usuario a «Sumar»:** si desde el primer conteo de ese producto (y lote) su stock local cambió (ventas, ajustes, o movimientos de otros equipos que llegaron con la bajada), no se ofrece «Sumar». Se muestra «Hubo movimientos de este producto desde que se contó; vuelve a contarlo completo» y solo se permite «Reemplazar», que toma el esperado de nuevo. Sin movimientos en medio, «Sumar» sigue igual. Lleva la prueba de los dos casos.
+
+### 2026-12-02 — Tarea 7: conteo físico (PR abierto para revisión)
+
+- **Core**: `CloseInventoryCount` con su alcance (todo, categoría o lista), sus líneas (esperado, contado, `counted_at`, `counted_by`, `pulled_at`) y los lotes encontrados en el estante. Reglas: un producto y lote una sola vez; nada negativo; la categoría si el alcance es por categoría. «No hay (0)» es una línea en 0.
+- **Servidor**:
+  - migración `20261201000002_inventory_count_lines.sql`: `counted_at`, `counted_by` y `pulled_at` en las líneas, y `count_overlap` entre los tipos de conflicto. El `down` la revierte sin revalidar, así que no borra conflictos guardados;
+  - la bajada devuelve `server_time`;
+  - el comando, en el push: aplicar exige `inventory.adjust` o `authorized_by`, con las mismas reglas que la tarea 6, ahora en `stock_rules.dart` (compartido con `AdjustStock`). Cada diferencia distinta de 0 es un movimiento `count` con la hora en que se contó y quién contó; los lotes encontrados se crean; `negative_stock` y auditoría `inventory.count_close`;
+  - **`count_overlap`**: movimientos de otros equipos de ese producto y lote, hechos antes de contar y llegados al servidor después de la última bajada del equipo que contó. Se aplica igual, queda el conflicto y la respuesta es `conflict` con «Revisar: hubo movimientos de otros equipos durante el conteo».
+- **App**:
+  - base local **v5**: `count_drafts` y `count_draft_lines`. Un conteo cerrado queda marcado con el `op_id` de su comando, no se borra;
+  - **Más → Conteo físico** en la tablet y «Conteo físico» en el menú de la PC;
+  - **empezar**: todo el local, una categoría o una lista libre. Hay un solo conteo abierto por equipo y sobrevive al reinicio;
+  - **contar**: escaneo con la cámara (tablet), el lector USB o el nombre. El código de una caja cuenta cajas y se convierte a unidades. Hay que elegir el lote, o «Otro lote» si no está en el sistema. **A ciegas**: el esperado no se ve al contar. Pestañas «Contado» y «Falta contar», con «No hay (0)»;
+  - **contar otra vez**: «Ya contado: …» con «Sumar» o «Reemplazar». **«Sumar» solo si el stock local de ese producto y lote no cambió desde que se contó** (ajuste del usuario). Si cambió, aparece «Hubo movimientos de este producto desde que se contó; vuelve a contarlo completo» y solo queda «Reemplazar», que toma el esperado de nuevo. También cuenta un movimiento que llegó en una bajada;
+  - **cierre**: esperado, contado y diferencia; el costo de cada diferencia y los totales de faltantes y sobrantes solo con `catalog.view_cost`. Avisos: operaciones sin sincronizar en el equipo, productos y lotes sin contar (no cambian) y la antigüedad del conteo. «Aplicar diferencias» va directo con `inventory.adjust` o pide el PIN del Administrador. Los movimientos `count` cuentan al instante como stock local.
+- Encontrado en las pruebas: una comilla perdida en la consulta de «Contado» dejaba la lista vacía sin error visible. Se corrigió y tiene su prueba.
+- Pruebas: core 104, servidor 136 y app 299, en verde; analizadores sin observaciones. Nuevas:
+  - core: conteo por JSON con lote encontrado; reglas;
+  - servidor contra PostgreSQL: diferencias a movimientos (sin diferencia, ninguno; «No hay (0)»); reenvío duplicado; lote encontrado y «sin lote»; Trabajo con y sin PIN; `count_overlap` (sí con un movimiento llegado después, no con uno ya conocido); lote en un producto sin lotes;
+  - app: esperado y hora del servidor por línea; un solo conteo abierto; **«Sumar» sin movimientos en medio y bloqueado con un movimiento local o uno que llegó en la bajada**; «Reemplazar» que toma el esperado de nuevo; «Falta contar» por alcance; cierre (comando, movimientos locales, conteo cerrado sin borrar, lote nuevo); sobrevive al reinicio; migración v4 → v5; pantallas (a ciegas con caja de 12, «Sumar», solo «Reemplazar» tras un movimiento, «No hay (0)» y cierre con PIN sin costos, Administrador con costos y sin PIN).
+- **Pendiente de prueba en dispositivo**: un conteo en la tablet con la cámara y en la PC con el lector USB, con un conteo abierto de un día para otro, y un `count_overlap` real con dos equipos.

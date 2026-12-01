@@ -97,7 +97,8 @@ class PullService {
                       where t.user_id = users.id and t.device_id = @d:uuid)
          then pin_hash end''';
 
-  /// `{"cursor": N, "more": bool, "changes": {table: [row, ...]}}`, rows in
+  /// `{"cursor": N, "more": bool, "server_time": ISO, "changes": {table:
+  /// [row, ...]}}`, rows in
   /// version order, for [deviceId] (the device of the session). Pass
   /// `cursor` back as [since] next time, right away while `more` is true.
   ///
@@ -146,7 +147,15 @@ class PullService {
           if (last > cursor) cursor = last;
         }
       }
-      return {'cursor': cursor, 'more': more, 'changes': changes};
+      // The server's clock: a device stamps its counts with the time of its
+      // last pull (count_overlap, task 7).
+      final now = (await tx.execute('select now()')).single[0]! as DateTime;
+      return {
+        'cursor': cursor,
+        'more': more,
+        'server_time': now.toUtc().toIso8601String(),
+        'changes': changes,
+      };
     },
     settings: TransactionSettings(
       isolationLevel: IsolationLevel.repeatableRead,

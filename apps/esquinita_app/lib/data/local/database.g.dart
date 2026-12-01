@@ -8888,6 +8888,1209 @@ class StockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
   }
 }
 
+class $CountDraftsTable extends CountDrafts
+    with TableInfo<$CountDraftsTable, CountDraft> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CountDraftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  @override
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _openedAtMeta = const VerificationMeta(
+    'openedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> openedAt = GeneratedColumn<DateTime>(
+    'opened_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _openedByMeta = const VerificationMeta(
+    'openedBy',
+  );
+  @override
+  late final GeneratedColumn<String> openedBy = GeneratedColumn<String>(
+    'opened_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _closedOpIdMeta = const VerificationMeta(
+    'closedOpId',
+  );
+  @override
+  late final GeneratedColumn<String> closedOpId = GeneratedColumn<String>(
+    'closed_op_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    scope,
+    categoryId,
+    openedAt,
+    openedBy,
+    closedOpId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'count_drafts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CountDraft> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('opened_at')) {
+      context.handle(
+        _openedAtMeta,
+        openedAt.isAcceptableOrUnknown(data['opened_at']!, _openedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_openedAtMeta);
+    }
+    if (data.containsKey('opened_by')) {
+      context.handle(
+        _openedByMeta,
+        openedBy.isAcceptableOrUnknown(data['opened_by']!, _openedByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_openedByMeta);
+    }
+    if (data.containsKey('closed_op_id')) {
+      context.handle(
+        _closedOpIdMeta,
+        closedOpId.isAcceptableOrUnknown(
+          data['closed_op_id']!,
+          _closedOpIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CountDraft map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CountDraft(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
+      openedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}opened_at'],
+      )!,
+      openedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opened_by'],
+      )!,
+      closedOpId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}closed_op_id'],
+      ),
+    );
+  }
+
+  @override
+  $CountDraftsTable createAlias(String alias) {
+    return $CountDraftsTable(attachedDatabase, alias);
+  }
+}
+
+class CountDraft extends DataClass implements Insertable<CountDraft> {
+  final String id;
+
+  /// `all`, `category` or `list` (CountScope).
+  final String scope;
+  final String? categoryId;
+  final DateTime openedAt;
+  final String openedBy;
+  final String? closedOpId;
+  const CountDraft({
+    required this.id,
+    required this.scope,
+    this.categoryId,
+    required this.openedAt,
+    required this.openedBy,
+    this.closedOpId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['scope'] = Variable<String>(scope);
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    map['opened_at'] = Variable<DateTime>(openedAt);
+    map['opened_by'] = Variable<String>(openedBy);
+    if (!nullToAbsent || closedOpId != null) {
+      map['closed_op_id'] = Variable<String>(closedOpId);
+    }
+    return map;
+  }
+
+  CountDraftsCompanion toCompanion(bool nullToAbsent) {
+    return CountDraftsCompanion(
+      id: Value(id),
+      scope: Value(scope),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      openedAt: Value(openedAt),
+      openedBy: Value(openedBy),
+      closedOpId: closedOpId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(closedOpId),
+    );
+  }
+
+  factory CountDraft.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CountDraft(
+      id: serializer.fromJson<String>(json['id']),
+      scope: serializer.fromJson<String>(json['scope']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      openedAt: serializer.fromJson<DateTime>(json['openedAt']),
+      openedBy: serializer.fromJson<String>(json['openedBy']),
+      closedOpId: serializer.fromJson<String?>(json['closedOpId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'scope': serializer.toJson<String>(scope),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'openedAt': serializer.toJson<DateTime>(openedAt),
+      'openedBy': serializer.toJson<String>(openedBy),
+      'closedOpId': serializer.toJson<String?>(closedOpId),
+    };
+  }
+
+  CountDraft copyWith({
+    String? id,
+    String? scope,
+    Value<String?> categoryId = const Value.absent(),
+    DateTime? openedAt,
+    String? openedBy,
+    Value<String?> closedOpId = const Value.absent(),
+  }) => CountDraft(
+    id: id ?? this.id,
+    scope: scope ?? this.scope,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    openedAt: openedAt ?? this.openedAt,
+    openedBy: openedBy ?? this.openedBy,
+    closedOpId: closedOpId.present ? closedOpId.value : this.closedOpId,
+  );
+  CountDraft copyWithCompanion(CountDraftsCompanion data) {
+    return CountDraft(
+      id: data.id.present ? data.id.value : this.id,
+      scope: data.scope.present ? data.scope.value : this.scope,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      openedAt: data.openedAt.present ? data.openedAt.value : this.openedAt,
+      openedBy: data.openedBy.present ? data.openedBy.value : this.openedBy,
+      closedOpId: data.closedOpId.present
+          ? data.closedOpId.value
+          : this.closedOpId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CountDraft(')
+          ..write('id: $id, ')
+          ..write('scope: $scope, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('openedBy: $openedBy, ')
+          ..write('closedOpId: $closedOpId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, scope, categoryId, openedAt, openedBy, closedOpId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CountDraft &&
+          other.id == this.id &&
+          other.scope == this.scope &&
+          other.categoryId == this.categoryId &&
+          other.openedAt == this.openedAt &&
+          other.openedBy == this.openedBy &&
+          other.closedOpId == this.closedOpId);
+}
+
+class CountDraftsCompanion extends UpdateCompanion<CountDraft> {
+  final Value<String> id;
+  final Value<String> scope;
+  final Value<String?> categoryId;
+  final Value<DateTime> openedAt;
+  final Value<String> openedBy;
+  final Value<String?> closedOpId;
+  final Value<int> rowid;
+  const CountDraftsCompanion({
+    this.id = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.openedAt = const Value.absent(),
+    this.openedBy = const Value.absent(),
+    this.closedOpId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CountDraftsCompanion.insert({
+    required String id,
+    required String scope,
+    this.categoryId = const Value.absent(),
+    required DateTime openedAt,
+    required String openedBy,
+    this.closedOpId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       scope = Value(scope),
+       openedAt = Value(openedAt),
+       openedBy = Value(openedBy);
+  static Insertable<CountDraft> custom({
+    Expression<String>? id,
+    Expression<String>? scope,
+    Expression<String>? categoryId,
+    Expression<DateTime>? openedAt,
+    Expression<String>? openedBy,
+    Expression<String>? closedOpId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (scope != null) 'scope': scope,
+      if (categoryId != null) 'category_id': categoryId,
+      if (openedAt != null) 'opened_at': openedAt,
+      if (openedBy != null) 'opened_by': openedBy,
+      if (closedOpId != null) 'closed_op_id': closedOpId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CountDraftsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? scope,
+    Value<String?>? categoryId,
+    Value<DateTime>? openedAt,
+    Value<String>? openedBy,
+    Value<String?>? closedOpId,
+    Value<int>? rowid,
+  }) {
+    return CountDraftsCompanion(
+      id: id ?? this.id,
+      scope: scope ?? this.scope,
+      categoryId: categoryId ?? this.categoryId,
+      openedAt: openedAt ?? this.openedAt,
+      openedBy: openedBy ?? this.openedBy,
+      closedOpId: closedOpId ?? this.closedOpId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (openedAt.present) {
+      map['opened_at'] = Variable<DateTime>(openedAt.value);
+    }
+    if (openedBy.present) {
+      map['opened_by'] = Variable<String>(openedBy.value);
+    }
+    if (closedOpId.present) {
+      map['closed_op_id'] = Variable<String>(closedOpId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CountDraftsCompanion(')
+          ..write('id: $id, ')
+          ..write('scope: $scope, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('openedBy: $openedBy, ')
+          ..write('closedOpId: $closedOpId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CountDraftLinesTable extends CountDraftLines
+    with TableInfo<$CountDraftLinesTable, CountDraftLine> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CountDraftLinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countIdMeta = const VerificationMeta(
+    'countId',
+  );
+  @override
+  late final GeneratedColumn<String> countId = GeneratedColumn<String>(
+    'count_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lotIdMeta = const VerificationMeta('lotId');
+  @override
+  late final GeneratedColumn<String> lotId = GeneratedColumn<String>(
+    'lot_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lotKeyMeta = const VerificationMeta('lotKey');
+  @override
+  late final GeneratedColumn<String> lotKey = GeneratedColumn<String>(
+    'lot_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _newLotCodeMeta = const VerificationMeta(
+    'newLotCode',
+  );
+  @override
+  late final GeneratedColumn<String> newLotCode = GeneratedColumn<String>(
+    'new_lot_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _newLotExpiresOnMeta = const VerificationMeta(
+    'newLotExpiresOn',
+  );
+  @override
+  late final GeneratedColumn<String> newLotExpiresOn = GeneratedColumn<String>(
+    'new_lot_expires_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _expectedMilliMeta = const VerificationMeta(
+    'expectedMilli',
+  );
+  @override
+  late final GeneratedColumn<int> expectedMilli = GeneratedColumn<int>(
+    'expected_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countedMilliMeta = const VerificationMeta(
+    'countedMilli',
+  );
+  @override
+  late final GeneratedColumn<int> countedMilli = GeneratedColumn<int>(
+    'counted_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countedAtMeta = const VerificationMeta(
+    'countedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> countedAt = GeneratedColumn<DateTime>(
+    'counted_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countedByMeta = const VerificationMeta(
+    'countedBy',
+  );
+  @override
+  late final GeneratedColumn<String> countedBy = GeneratedColumn<String>(
+    'counted_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pulledAtMeta = const VerificationMeta(
+    'pulledAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pulledAt = GeneratedColumn<DateTime>(
+    'pulled_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _movementIdMeta = const VerificationMeta(
+    'movementId',
+  );
+  @override
+  late final GeneratedColumn<String> movementId = GeneratedColumn<String>(
+    'movement_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    countId,
+    productId,
+    lotId,
+    lotKey,
+    newLotCode,
+    newLotExpiresOn,
+    expectedMilli,
+    countedMilli,
+    countedAt,
+    countedBy,
+    pulledAt,
+    movementId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'count_draft_lines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CountDraftLine> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('count_id')) {
+      context.handle(
+        _countIdMeta,
+        countId.isAcceptableOrUnknown(data['count_id']!, _countIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('lot_id')) {
+      context.handle(
+        _lotIdMeta,
+        lotId.isAcceptableOrUnknown(data['lot_id']!, _lotIdMeta),
+      );
+    }
+    if (data.containsKey('lot_key')) {
+      context.handle(
+        _lotKeyMeta,
+        lotKey.isAcceptableOrUnknown(data['lot_key']!, _lotKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lotKeyMeta);
+    }
+    if (data.containsKey('new_lot_code')) {
+      context.handle(
+        _newLotCodeMeta,
+        newLotCode.isAcceptableOrUnknown(
+          data['new_lot_code']!,
+          _newLotCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('new_lot_expires_on')) {
+      context.handle(
+        _newLotExpiresOnMeta,
+        newLotExpiresOn.isAcceptableOrUnknown(
+          data['new_lot_expires_on']!,
+          _newLotExpiresOnMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expected_milli')) {
+      context.handle(
+        _expectedMilliMeta,
+        expectedMilli.isAcceptableOrUnknown(
+          data['expected_milli']!,
+          _expectedMilliMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_expectedMilliMeta);
+    }
+    if (data.containsKey('counted_milli')) {
+      context.handle(
+        _countedMilliMeta,
+        countedMilli.isAcceptableOrUnknown(
+          data['counted_milli']!,
+          _countedMilliMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_countedMilliMeta);
+    }
+    if (data.containsKey('counted_at')) {
+      context.handle(
+        _countedAtMeta,
+        countedAt.isAcceptableOrUnknown(data['counted_at']!, _countedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countedAtMeta);
+    }
+    if (data.containsKey('counted_by')) {
+      context.handle(
+        _countedByMeta,
+        countedBy.isAcceptableOrUnknown(data['counted_by']!, _countedByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countedByMeta);
+    }
+    if (data.containsKey('pulled_at')) {
+      context.handle(
+        _pulledAtMeta,
+        pulledAt.isAcceptableOrUnknown(data['pulled_at']!, _pulledAtMeta),
+      );
+    }
+    if (data.containsKey('movement_id')) {
+      context.handle(
+        _movementIdMeta,
+        movementId.isAcceptableOrUnknown(data['movement_id']!, _movementIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_movementIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {countId, productId, lotKey},
+  ];
+  @override
+  CountDraftLine map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CountDraftLine(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      countId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}count_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      lotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lot_id'],
+      ),
+      lotKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lot_key'],
+      )!,
+      newLotCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}new_lot_code'],
+      ),
+      newLotExpiresOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}new_lot_expires_on'],
+      ),
+      expectedMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_milli'],
+      )!,
+      countedMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}counted_milli'],
+      )!,
+      countedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}counted_at'],
+      )!,
+      countedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}counted_by'],
+      )!,
+      pulledAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}pulled_at'],
+      ),
+      movementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}movement_id'],
+      )!,
+    );
+  }
+
+  @override
+  $CountDraftLinesTable createAlias(String alias) {
+    return $CountDraftLinesTable(attachedDatabase, alias);
+  }
+}
+
+class CountDraftLine extends DataClass implements Insertable<CountDraftLine> {
+  final String id;
+  final String countId;
+  final String productId;
+  final String? lotId;
+
+  /// `lot_id` or '' (SQLite keys treat NULLs as distinct).
+  final String lotKey;
+  final String? newLotCode;
+  final String? newLotExpiresOn;
+  final int expectedMilli;
+  final int countedMilli;
+  final DateTime countedAt;
+  final String countedBy;
+
+  /// The server's time of the last pull before counting (count_overlap).
+  final DateTime? pulledAt;
+  final String movementId;
+  const CountDraftLine({
+    required this.id,
+    required this.countId,
+    required this.productId,
+    this.lotId,
+    required this.lotKey,
+    this.newLotCode,
+    this.newLotExpiresOn,
+    required this.expectedMilli,
+    required this.countedMilli,
+    required this.countedAt,
+    required this.countedBy,
+    this.pulledAt,
+    required this.movementId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['count_id'] = Variable<String>(countId);
+    map['product_id'] = Variable<String>(productId);
+    if (!nullToAbsent || lotId != null) {
+      map['lot_id'] = Variable<String>(lotId);
+    }
+    map['lot_key'] = Variable<String>(lotKey);
+    if (!nullToAbsent || newLotCode != null) {
+      map['new_lot_code'] = Variable<String>(newLotCode);
+    }
+    if (!nullToAbsent || newLotExpiresOn != null) {
+      map['new_lot_expires_on'] = Variable<String>(newLotExpiresOn);
+    }
+    map['expected_milli'] = Variable<int>(expectedMilli);
+    map['counted_milli'] = Variable<int>(countedMilli);
+    map['counted_at'] = Variable<DateTime>(countedAt);
+    map['counted_by'] = Variable<String>(countedBy);
+    if (!nullToAbsent || pulledAt != null) {
+      map['pulled_at'] = Variable<DateTime>(pulledAt);
+    }
+    map['movement_id'] = Variable<String>(movementId);
+    return map;
+  }
+
+  CountDraftLinesCompanion toCompanion(bool nullToAbsent) {
+    return CountDraftLinesCompanion(
+      id: Value(id),
+      countId: Value(countId),
+      productId: Value(productId),
+      lotId: lotId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lotId),
+      lotKey: Value(lotKey),
+      newLotCode: newLotCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(newLotCode),
+      newLotExpiresOn: newLotExpiresOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(newLotExpiresOn),
+      expectedMilli: Value(expectedMilli),
+      countedMilli: Value(countedMilli),
+      countedAt: Value(countedAt),
+      countedBy: Value(countedBy),
+      pulledAt: pulledAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pulledAt),
+      movementId: Value(movementId),
+    );
+  }
+
+  factory CountDraftLine.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CountDraftLine(
+      id: serializer.fromJson<String>(json['id']),
+      countId: serializer.fromJson<String>(json['countId']),
+      productId: serializer.fromJson<String>(json['productId']),
+      lotId: serializer.fromJson<String?>(json['lotId']),
+      lotKey: serializer.fromJson<String>(json['lotKey']),
+      newLotCode: serializer.fromJson<String?>(json['newLotCode']),
+      newLotExpiresOn: serializer.fromJson<String?>(json['newLotExpiresOn']),
+      expectedMilli: serializer.fromJson<int>(json['expectedMilli']),
+      countedMilli: serializer.fromJson<int>(json['countedMilli']),
+      countedAt: serializer.fromJson<DateTime>(json['countedAt']),
+      countedBy: serializer.fromJson<String>(json['countedBy']),
+      pulledAt: serializer.fromJson<DateTime?>(json['pulledAt']),
+      movementId: serializer.fromJson<String>(json['movementId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'countId': serializer.toJson<String>(countId),
+      'productId': serializer.toJson<String>(productId),
+      'lotId': serializer.toJson<String?>(lotId),
+      'lotKey': serializer.toJson<String>(lotKey),
+      'newLotCode': serializer.toJson<String?>(newLotCode),
+      'newLotExpiresOn': serializer.toJson<String?>(newLotExpiresOn),
+      'expectedMilli': serializer.toJson<int>(expectedMilli),
+      'countedMilli': serializer.toJson<int>(countedMilli),
+      'countedAt': serializer.toJson<DateTime>(countedAt),
+      'countedBy': serializer.toJson<String>(countedBy),
+      'pulledAt': serializer.toJson<DateTime?>(pulledAt),
+      'movementId': serializer.toJson<String>(movementId),
+    };
+  }
+
+  CountDraftLine copyWith({
+    String? id,
+    String? countId,
+    String? productId,
+    Value<String?> lotId = const Value.absent(),
+    String? lotKey,
+    Value<String?> newLotCode = const Value.absent(),
+    Value<String?> newLotExpiresOn = const Value.absent(),
+    int? expectedMilli,
+    int? countedMilli,
+    DateTime? countedAt,
+    String? countedBy,
+    Value<DateTime?> pulledAt = const Value.absent(),
+    String? movementId,
+  }) => CountDraftLine(
+    id: id ?? this.id,
+    countId: countId ?? this.countId,
+    productId: productId ?? this.productId,
+    lotId: lotId.present ? lotId.value : this.lotId,
+    lotKey: lotKey ?? this.lotKey,
+    newLotCode: newLotCode.present ? newLotCode.value : this.newLotCode,
+    newLotExpiresOn: newLotExpiresOn.present
+        ? newLotExpiresOn.value
+        : this.newLotExpiresOn,
+    expectedMilli: expectedMilli ?? this.expectedMilli,
+    countedMilli: countedMilli ?? this.countedMilli,
+    countedAt: countedAt ?? this.countedAt,
+    countedBy: countedBy ?? this.countedBy,
+    pulledAt: pulledAt.present ? pulledAt.value : this.pulledAt,
+    movementId: movementId ?? this.movementId,
+  );
+  CountDraftLine copyWithCompanion(CountDraftLinesCompanion data) {
+    return CountDraftLine(
+      id: data.id.present ? data.id.value : this.id,
+      countId: data.countId.present ? data.countId.value : this.countId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      lotId: data.lotId.present ? data.lotId.value : this.lotId,
+      lotKey: data.lotKey.present ? data.lotKey.value : this.lotKey,
+      newLotCode: data.newLotCode.present
+          ? data.newLotCode.value
+          : this.newLotCode,
+      newLotExpiresOn: data.newLotExpiresOn.present
+          ? data.newLotExpiresOn.value
+          : this.newLotExpiresOn,
+      expectedMilli: data.expectedMilli.present
+          ? data.expectedMilli.value
+          : this.expectedMilli,
+      countedMilli: data.countedMilli.present
+          ? data.countedMilli.value
+          : this.countedMilli,
+      countedAt: data.countedAt.present ? data.countedAt.value : this.countedAt,
+      countedBy: data.countedBy.present ? data.countedBy.value : this.countedBy,
+      pulledAt: data.pulledAt.present ? data.pulledAt.value : this.pulledAt,
+      movementId: data.movementId.present
+          ? data.movementId.value
+          : this.movementId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CountDraftLine(')
+          ..write('id: $id, ')
+          ..write('countId: $countId, ')
+          ..write('productId: $productId, ')
+          ..write('lotId: $lotId, ')
+          ..write('lotKey: $lotKey, ')
+          ..write('newLotCode: $newLotCode, ')
+          ..write('newLotExpiresOn: $newLotExpiresOn, ')
+          ..write('expectedMilli: $expectedMilli, ')
+          ..write('countedMilli: $countedMilli, ')
+          ..write('countedAt: $countedAt, ')
+          ..write('countedBy: $countedBy, ')
+          ..write('pulledAt: $pulledAt, ')
+          ..write('movementId: $movementId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    countId,
+    productId,
+    lotId,
+    lotKey,
+    newLotCode,
+    newLotExpiresOn,
+    expectedMilli,
+    countedMilli,
+    countedAt,
+    countedBy,
+    pulledAt,
+    movementId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CountDraftLine &&
+          other.id == this.id &&
+          other.countId == this.countId &&
+          other.productId == this.productId &&
+          other.lotId == this.lotId &&
+          other.lotKey == this.lotKey &&
+          other.newLotCode == this.newLotCode &&
+          other.newLotExpiresOn == this.newLotExpiresOn &&
+          other.expectedMilli == this.expectedMilli &&
+          other.countedMilli == this.countedMilli &&
+          other.countedAt == this.countedAt &&
+          other.countedBy == this.countedBy &&
+          other.pulledAt == this.pulledAt &&
+          other.movementId == this.movementId);
+}
+
+class CountDraftLinesCompanion extends UpdateCompanion<CountDraftLine> {
+  final Value<String> id;
+  final Value<String> countId;
+  final Value<String> productId;
+  final Value<String?> lotId;
+  final Value<String> lotKey;
+  final Value<String?> newLotCode;
+  final Value<String?> newLotExpiresOn;
+  final Value<int> expectedMilli;
+  final Value<int> countedMilli;
+  final Value<DateTime> countedAt;
+  final Value<String> countedBy;
+  final Value<DateTime?> pulledAt;
+  final Value<String> movementId;
+  final Value<int> rowid;
+  const CountDraftLinesCompanion({
+    this.id = const Value.absent(),
+    this.countId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.lotId = const Value.absent(),
+    this.lotKey = const Value.absent(),
+    this.newLotCode = const Value.absent(),
+    this.newLotExpiresOn = const Value.absent(),
+    this.expectedMilli = const Value.absent(),
+    this.countedMilli = const Value.absent(),
+    this.countedAt = const Value.absent(),
+    this.countedBy = const Value.absent(),
+    this.pulledAt = const Value.absent(),
+    this.movementId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CountDraftLinesCompanion.insert({
+    required String id,
+    required String countId,
+    required String productId,
+    this.lotId = const Value.absent(),
+    required String lotKey,
+    this.newLotCode = const Value.absent(),
+    this.newLotExpiresOn = const Value.absent(),
+    required int expectedMilli,
+    required int countedMilli,
+    required DateTime countedAt,
+    required String countedBy,
+    this.pulledAt = const Value.absent(),
+    required String movementId,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       countId = Value(countId),
+       productId = Value(productId),
+       lotKey = Value(lotKey),
+       expectedMilli = Value(expectedMilli),
+       countedMilli = Value(countedMilli),
+       countedAt = Value(countedAt),
+       countedBy = Value(countedBy),
+       movementId = Value(movementId);
+  static Insertable<CountDraftLine> custom({
+    Expression<String>? id,
+    Expression<String>? countId,
+    Expression<String>? productId,
+    Expression<String>? lotId,
+    Expression<String>? lotKey,
+    Expression<String>? newLotCode,
+    Expression<String>? newLotExpiresOn,
+    Expression<int>? expectedMilli,
+    Expression<int>? countedMilli,
+    Expression<DateTime>? countedAt,
+    Expression<String>? countedBy,
+    Expression<DateTime>? pulledAt,
+    Expression<String>? movementId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (countId != null) 'count_id': countId,
+      if (productId != null) 'product_id': productId,
+      if (lotId != null) 'lot_id': lotId,
+      if (lotKey != null) 'lot_key': lotKey,
+      if (newLotCode != null) 'new_lot_code': newLotCode,
+      if (newLotExpiresOn != null) 'new_lot_expires_on': newLotExpiresOn,
+      if (expectedMilli != null) 'expected_milli': expectedMilli,
+      if (countedMilli != null) 'counted_milli': countedMilli,
+      if (countedAt != null) 'counted_at': countedAt,
+      if (countedBy != null) 'counted_by': countedBy,
+      if (pulledAt != null) 'pulled_at': pulledAt,
+      if (movementId != null) 'movement_id': movementId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CountDraftLinesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? countId,
+    Value<String>? productId,
+    Value<String?>? lotId,
+    Value<String>? lotKey,
+    Value<String?>? newLotCode,
+    Value<String?>? newLotExpiresOn,
+    Value<int>? expectedMilli,
+    Value<int>? countedMilli,
+    Value<DateTime>? countedAt,
+    Value<String>? countedBy,
+    Value<DateTime?>? pulledAt,
+    Value<String>? movementId,
+    Value<int>? rowid,
+  }) {
+    return CountDraftLinesCompanion(
+      id: id ?? this.id,
+      countId: countId ?? this.countId,
+      productId: productId ?? this.productId,
+      lotId: lotId ?? this.lotId,
+      lotKey: lotKey ?? this.lotKey,
+      newLotCode: newLotCode ?? this.newLotCode,
+      newLotExpiresOn: newLotExpiresOn ?? this.newLotExpiresOn,
+      expectedMilli: expectedMilli ?? this.expectedMilli,
+      countedMilli: countedMilli ?? this.countedMilli,
+      countedAt: countedAt ?? this.countedAt,
+      countedBy: countedBy ?? this.countedBy,
+      pulledAt: pulledAt ?? this.pulledAt,
+      movementId: movementId ?? this.movementId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (countId.present) {
+      map['count_id'] = Variable<String>(countId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (lotId.present) {
+      map['lot_id'] = Variable<String>(lotId.value);
+    }
+    if (lotKey.present) {
+      map['lot_key'] = Variable<String>(lotKey.value);
+    }
+    if (newLotCode.present) {
+      map['new_lot_code'] = Variable<String>(newLotCode.value);
+    }
+    if (newLotExpiresOn.present) {
+      map['new_lot_expires_on'] = Variable<String>(newLotExpiresOn.value);
+    }
+    if (expectedMilli.present) {
+      map['expected_milli'] = Variable<int>(expectedMilli.value);
+    }
+    if (countedMilli.present) {
+      map['counted_milli'] = Variable<int>(countedMilli.value);
+    }
+    if (countedAt.present) {
+      map['counted_at'] = Variable<DateTime>(countedAt.value);
+    }
+    if (countedBy.present) {
+      map['counted_by'] = Variable<String>(countedBy.value);
+    }
+    if (pulledAt.present) {
+      map['pulled_at'] = Variable<DateTime>(pulledAt.value);
+    }
+    if (movementId.present) {
+      map['movement_id'] = Variable<String>(movementId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CountDraftLinesCompanion(')
+          ..write('id: $id, ')
+          ..write('countId: $countId, ')
+          ..write('productId: $productId, ')
+          ..write('lotId: $lotId, ')
+          ..write('lotKey: $lotKey, ')
+          ..write('newLotCode: $newLotCode, ')
+          ..write('newLotExpiresOn: $newLotExpiresOn, ')
+          ..write('expectedMilli: $expectedMilli, ')
+          ..write('countedMilli: $countedMilli, ')
+          ..write('countedAt: $countedAt, ')
+          ..write('countedBy: $countedBy, ')
+          ..write('pulledAt: $pulledAt, ')
+          ..write('movementId: $movementId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8918,6 +10121,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LotsTable lots = $LotsTable(this);
   late final $StockBalancesTable stockBalances = $StockBalancesTable(this);
   late final $StockMovementsTable stockMovements = $StockMovementsTable(this);
+  late final $CountDraftsTable countDrafts = $CountDraftsTable(this);
+  late final $CountDraftLinesTable countDraftLines = $CountDraftLinesTable(
+    this,
+  );
   late final Index stockMovementsProduct = Index(
     'stock_movements_product',
     'CREATE INDEX stock_movements_product ON stock_movements (product_id, lot_id)',
@@ -8949,6 +10156,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     lots,
     stockBalances,
     stockMovements,
+    countDrafts,
+    countDraftLines,
     stockMovementsProduct,
   ];
 }
@@ -13903,6 +15112,615 @@ typedef $$StockMovementsTableProcessedTableManager =
       LocalStockMovement,
       PrefetchHooks Function()
     >;
+typedef $$CountDraftsTableCreateCompanionBuilder =
+    CountDraftsCompanion Function({
+      required String id,
+      required String scope,
+      Value<String?> categoryId,
+      required DateTime openedAt,
+      required String openedBy,
+      Value<String?> closedOpId,
+      Value<int> rowid,
+    });
+typedef $$CountDraftsTableUpdateCompanionBuilder =
+    CountDraftsCompanion Function({
+      Value<String> id,
+      Value<String> scope,
+      Value<String?> categoryId,
+      Value<DateTime> openedAt,
+      Value<String> openedBy,
+      Value<String?> closedOpId,
+      Value<int> rowid,
+    });
+
+class $$CountDraftsTableFilterComposer
+    extends Composer<_$AppDatabase, $CountDraftsTable> {
+  $$CountDraftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get openedBy => $composableBuilder(
+    column: $table.openedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get closedOpId => $composableBuilder(
+    column: $table.closedOpId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CountDraftsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CountDraftsTable> {
+  $$CountDraftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get openedBy => $composableBuilder(
+    column: $table.openedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get closedOpId => $composableBuilder(
+    column: $table.closedOpId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CountDraftsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CountDraftsTable> {
+  $$CountDraftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get openedAt =>
+      $composableBuilder(column: $table.openedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get openedBy =>
+      $composableBuilder(column: $table.openedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get closedOpId => $composableBuilder(
+    column: $table.closedOpId,
+    builder: (column) => column,
+  );
+}
+
+class $$CountDraftsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CountDraftsTable,
+          CountDraft,
+          $$CountDraftsTableFilterComposer,
+          $$CountDraftsTableOrderingComposer,
+          $$CountDraftsTableAnnotationComposer,
+          $$CountDraftsTableCreateCompanionBuilder,
+          $$CountDraftsTableUpdateCompanionBuilder,
+          (
+            CountDraft,
+            BaseReferences<_$AppDatabase, $CountDraftsTable, CountDraft>,
+          ),
+          CountDraft,
+          PrefetchHooks Function()
+        > {
+  $$CountDraftsTableTableManager(_$AppDatabase db, $CountDraftsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CountDraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CountDraftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CountDraftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<DateTime> openedAt = const Value.absent(),
+                Value<String> openedBy = const Value.absent(),
+                Value<String?> closedOpId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CountDraftsCompanion(
+                id: id,
+                scope: scope,
+                categoryId: categoryId,
+                openedAt: openedAt,
+                openedBy: openedBy,
+                closedOpId: closedOpId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String scope,
+                Value<String?> categoryId = const Value.absent(),
+                required DateTime openedAt,
+                required String openedBy,
+                Value<String?> closedOpId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CountDraftsCompanion.insert(
+                id: id,
+                scope: scope,
+                categoryId: categoryId,
+                openedAt: openedAt,
+                openedBy: openedBy,
+                closedOpId: closedOpId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CountDraftsTable, CountDraft>(table),
+                  BaseReferences<_$AppDatabase, $CountDraftsTable, CountDraft>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CountDraftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CountDraftsTable,
+      CountDraft,
+      $$CountDraftsTableFilterComposer,
+      $$CountDraftsTableOrderingComposer,
+      $$CountDraftsTableAnnotationComposer,
+      $$CountDraftsTableCreateCompanionBuilder,
+      $$CountDraftsTableUpdateCompanionBuilder,
+      (
+        CountDraft,
+        BaseReferences<_$AppDatabase, $CountDraftsTable, CountDraft>,
+      ),
+      CountDraft,
+      PrefetchHooks Function()
+    >;
+typedef $$CountDraftLinesTableCreateCompanionBuilder =
+    CountDraftLinesCompanion Function({
+      required String id,
+      required String countId,
+      required String productId,
+      Value<String?> lotId,
+      required String lotKey,
+      Value<String?> newLotCode,
+      Value<String?> newLotExpiresOn,
+      required int expectedMilli,
+      required int countedMilli,
+      required DateTime countedAt,
+      required String countedBy,
+      Value<DateTime?> pulledAt,
+      required String movementId,
+      Value<int> rowid,
+    });
+typedef $$CountDraftLinesTableUpdateCompanionBuilder =
+    CountDraftLinesCompanion Function({
+      Value<String> id,
+      Value<String> countId,
+      Value<String> productId,
+      Value<String?> lotId,
+      Value<String> lotKey,
+      Value<String?> newLotCode,
+      Value<String?> newLotExpiresOn,
+      Value<int> expectedMilli,
+      Value<int> countedMilli,
+      Value<DateTime> countedAt,
+      Value<String> countedBy,
+      Value<DateTime?> pulledAt,
+      Value<String> movementId,
+      Value<int> rowid,
+    });
+
+class $$CountDraftLinesTableFilterComposer
+    extends Composer<_$AppDatabase, $CountDraftLinesTable> {
+  $$CountDraftLinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get countId => $composableBuilder(
+    column: $table.countId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lotId => $composableBuilder(
+    column: $table.lotId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lotKey => $composableBuilder(
+    column: $table.lotKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get newLotCode => $composableBuilder(
+    column: $table.newLotCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get newLotExpiresOn => $composableBuilder(
+    column: $table.newLotExpiresOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedMilli => $composableBuilder(
+    column: $table.expectedMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get countedMilli => $composableBuilder(
+    column: $table.countedMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get countedAt => $composableBuilder(
+    column: $table.countedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get countedBy => $composableBuilder(
+    column: $table.countedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pulledAt => $composableBuilder(
+    column: $table.pulledAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get movementId => $composableBuilder(
+    column: $table.movementId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CountDraftLinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CountDraftLinesTable> {
+  $$CountDraftLinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get countId => $composableBuilder(
+    column: $table.countId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lotId => $composableBuilder(
+    column: $table.lotId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lotKey => $composableBuilder(
+    column: $table.lotKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get newLotCode => $composableBuilder(
+    column: $table.newLotCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get newLotExpiresOn => $composableBuilder(
+    column: $table.newLotExpiresOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedMilli => $composableBuilder(
+    column: $table.expectedMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get countedMilli => $composableBuilder(
+    column: $table.countedMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get countedAt => $composableBuilder(
+    column: $table.countedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get countedBy => $composableBuilder(
+    column: $table.countedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get pulledAt => $composableBuilder(
+    column: $table.pulledAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get movementId => $composableBuilder(
+    column: $table.movementId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CountDraftLinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CountDraftLinesTable> {
+  $$CountDraftLinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get countId =>
+      $composableBuilder(column: $table.countId, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get lotId =>
+      $composableBuilder(column: $table.lotId, builder: (column) => column);
+
+  GeneratedColumn<String> get lotKey =>
+      $composableBuilder(column: $table.lotKey, builder: (column) => column);
+
+  GeneratedColumn<String> get newLotCode => $composableBuilder(
+    column: $table.newLotCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get newLotExpiresOn => $composableBuilder(
+    column: $table.newLotExpiresOn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get expectedMilli => $composableBuilder(
+    column: $table.expectedMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get countedMilli => $composableBuilder(
+    column: $table.countedMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get countedAt =>
+      $composableBuilder(column: $table.countedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get countedBy =>
+      $composableBuilder(column: $table.countedBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get pulledAt =>
+      $composableBuilder(column: $table.pulledAt, builder: (column) => column);
+
+  GeneratedColumn<String> get movementId => $composableBuilder(
+    column: $table.movementId,
+    builder: (column) => column,
+  );
+}
+
+class $$CountDraftLinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CountDraftLinesTable,
+          CountDraftLine,
+          $$CountDraftLinesTableFilterComposer,
+          $$CountDraftLinesTableOrderingComposer,
+          $$CountDraftLinesTableAnnotationComposer,
+          $$CountDraftLinesTableCreateCompanionBuilder,
+          $$CountDraftLinesTableUpdateCompanionBuilder,
+          (
+            CountDraftLine,
+            BaseReferences<
+              _$AppDatabase,
+              $CountDraftLinesTable,
+              CountDraftLine
+            >,
+          ),
+          CountDraftLine,
+          PrefetchHooks Function()
+        > {
+  $$CountDraftLinesTableTableManager(
+    _$AppDatabase db,
+    $CountDraftLinesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CountDraftLinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CountDraftLinesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CountDraftLinesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> countId = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<String?> lotId = const Value.absent(),
+                Value<String> lotKey = const Value.absent(),
+                Value<String?> newLotCode = const Value.absent(),
+                Value<String?> newLotExpiresOn = const Value.absent(),
+                Value<int> expectedMilli = const Value.absent(),
+                Value<int> countedMilli = const Value.absent(),
+                Value<DateTime> countedAt = const Value.absent(),
+                Value<String> countedBy = const Value.absent(),
+                Value<DateTime?> pulledAt = const Value.absent(),
+                Value<String> movementId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CountDraftLinesCompanion(
+                id: id,
+                countId: countId,
+                productId: productId,
+                lotId: lotId,
+                lotKey: lotKey,
+                newLotCode: newLotCode,
+                newLotExpiresOn: newLotExpiresOn,
+                expectedMilli: expectedMilli,
+                countedMilli: countedMilli,
+                countedAt: countedAt,
+                countedBy: countedBy,
+                pulledAt: pulledAt,
+                movementId: movementId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String countId,
+                required String productId,
+                Value<String?> lotId = const Value.absent(),
+                required String lotKey,
+                Value<String?> newLotCode = const Value.absent(),
+                Value<String?> newLotExpiresOn = const Value.absent(),
+                required int expectedMilli,
+                required int countedMilli,
+                required DateTime countedAt,
+                required String countedBy,
+                Value<DateTime?> pulledAt = const Value.absent(),
+                required String movementId,
+                Value<int> rowid = const Value.absent(),
+              }) => CountDraftLinesCompanion.insert(
+                id: id,
+                countId: countId,
+                productId: productId,
+                lotId: lotId,
+                lotKey: lotKey,
+                newLotCode: newLotCode,
+                newLotExpiresOn: newLotExpiresOn,
+                expectedMilli: expectedMilli,
+                countedMilli: countedMilli,
+                countedAt: countedAt,
+                countedBy: countedBy,
+                pulledAt: pulledAt,
+                movementId: movementId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CountDraftLinesTable, CountDraftLine>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CountDraftLinesTable,
+                    CountDraftLine
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CountDraftLinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CountDraftLinesTable,
+      CountDraftLine,
+      $$CountDraftLinesTableFilterComposer,
+      $$CountDraftLinesTableOrderingComposer,
+      $$CountDraftLinesTableAnnotationComposer,
+      $$CountDraftLinesTableCreateCompanionBuilder,
+      $$CountDraftLinesTableUpdateCompanionBuilder,
+      (
+        CountDraftLine,
+        BaseReferences<_$AppDatabase, $CountDraftLinesTable, CountDraftLine>,
+      ),
+      CountDraftLine,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13950,4 +15768,8 @@ class $AppDatabaseManager {
       $$StockBalancesTableTableManager(_db, _db.stockBalances);
   $$StockMovementsTableTableManager get stockMovements =>
       $$StockMovementsTableTableManager(_db, _db.stockMovements);
+  $$CountDraftsTableTableManager get countDrafts =>
+      $$CountDraftsTableTableManager(_db, _db.countDrafts);
+  $$CountDraftLinesTableTableManager get countDraftLines =>
+      $$CountDraftLinesTableTableManager(_db, _db.countDraftLines);
 }
