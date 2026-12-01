@@ -2,6 +2,7 @@ import 'package:esquinita_core/esquinita_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/lima_time.dart';
 import '../../../app/theme.dart';
 import '../../../data/local/catalog_store.dart';
 import '../../../data/local/database.dart';
@@ -631,13 +632,6 @@ class PriceHistoryDialog extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// `15/03/2027 14:05` in America/Lima (UTC−5, no daylight saving).
-String limaDateTime(DateTime utc) {
-  final t = utc.toUtc().subtract(const Duration(hours: 5));
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${two(t.day)}/${two(t.month)}/${t.year} ${two(t.hour)}:${two(t.minute)}';
 }
 
 // --- categories and brands ---------------------------------------------------

@@ -267,6 +267,62 @@ class LocalAuth {
     return WrongPin(maxFailedPins - failed);
   }
 
+  /// Who can authorize [permission] here with their PIN (a task outside
+  /// the role of the user on screen, docs/modelo-datos.md §4): active, with
+  /// [permission], and a password login on this device, so their PIN came
+  /// down (ADR-0004). No 7-day rule (user, 2026-12-01); 5 wrong PINs leave
+  /// them out until their next password login.
+  Future<List<({String id, String fullName})>> authorizers(
+    String permission,
+  ) async {
+    final rows = await (db.select(db.users).join([
+      innerJoin(
+        db.localSessions,
+        db.localSessions.userId.equalsExp(db.users.id),
+      ),
+    ])..where(db.users.active & db.users.pinHash.isNotNull())).get();
+    return [
+      for (final r in rows)
+        if (r.readTable(db.localSessions).failedPins < maxFailedPins &&
+            (await _replicas.permissionsOf(r.readTable(db.users).id))
+                .contains(permission))
+          (
+            id: r.readTable(db.users).id,
+            fullName: r.readTable(db.users).fullName,
+          ),
+    ];
+  }
+
+  /// Checks the PIN of [userId] to authorize [permission] (not a login):
+  /// null when it may; else why not, in Spanish (Peru). The same counter of
+  /// wrong PINs as the login, counted before checking.
+  Future<String?> authorizeWithPin(
+    String userId,
+    String pin,
+    String permission,
+  ) async {
+    if (!(await authorizers(permission)).any((a) => a.id == userId)) {
+      return 'Ese usuario no puede autorizar esto en este equipo.';
+    }
+    final session = await (db.select(
+      db.localSessions,
+    )..where((s) => s.userId.equals(userId))).getSingle();
+    final user = await (db.select(
+      db.users,
+    )..where((u) => u.id.equals(userId))).getSingle();
+    final failed = session.failedPins + 1;
+    await _setFailedPins(userId, failed);
+    if (await verifyPin(pin, user.pinHash!)) {
+      await _setFailedPins(userId, 0);
+      return null;
+    }
+    final left = maxFailedPins - failed;
+    return left > 0
+        ? 'PIN incorrecto. Quedan $left intentos.'
+        : 'PIN incorrecto $maxFailedPins veces: ese usuario debe entrar con '
+              'su contraseña.';
+  }
+
   /// Ends the login here and on the server (if reachable). The PIN stops
   /// working on this device until the next password login.
   Future<void> logout(String userId) async {
