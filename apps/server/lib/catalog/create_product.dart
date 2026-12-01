@@ -7,7 +7,8 @@ import 'package:postgres/postgres.dart';
 /// the balances and on_hand). Checks that need the database come first, so
 /// a refusal leaves nothing behind.
 ///
-/// A barcode another product already has is left out and recorded as a
+/// A barcode removed from another presentation (`barcode.remove`) moves to
+/// this one. A barcode another product still has is left out and recorded as a
 /// `duplicate_barcode` conflict for the Administrador to merge; the product
 /// is created anyway, so nothing done offline is lost (CLAUDE.md §7).
 Future<(PushStatus, String?)> applyCreateProduct(
@@ -104,7 +105,11 @@ Future<(PushStatus, String?)> applyCreateProduct(
           insert into barcodes (code, presentation_id, format, generated,
                                 version)
           values (@code:text, @pres:uuid, @f:text, @g:boolean, 0)
-          on conflict (code) do nothing
+          on conflict (code) do update
+            set presentation_id = excluded.presentation_id,
+                format = excluded.format, generated = excluded.generated,
+                active = true
+            where not barcodes.active -- a removed code is free again
           returning code'''),
         parameters: {
           'code': code,

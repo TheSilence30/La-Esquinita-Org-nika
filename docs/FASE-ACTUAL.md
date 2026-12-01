@@ -8,7 +8,7 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - [x] 2. PR #26, aprobado y fusionado. Core: presentaciones y conversión, validación de códigos (dígito verificador, formatos, daño de Excel), saldo por movimientos y FEFO. **Pedido del usuario:** `product_costs.on_hand_milli` se actualiza en la misma transacción que cada movimiento, con una prueba de que siempre coincide con la suma de `stock_balances` del producto
 - [x] 3. PR #27, aprobado y fusionado. `CreateProduct` en el servidor y en la app (outbox, `duplicate_barcode`), bajada del catálogo y réplicas en drift
 - [x] 4. PR #29, aprobado y fusionado. Pantallas de Productos y Registrar por escaneo (tablet y PC), con stock inicial. **Pedido del usuario:** índice sobre `version` en cada tabla replicada, para que la bajada no recorra tablas completas
-- [ ] 5. Editar producto, presentaciones, códigos y precios en línea (Administrador, `price_changes`)
+- [ ] 5. PR #31 abierto, pendiente de la revisión del usuario. Editar producto, presentaciones, códigos y precios en línea (Administrador, `price_changes`), y categorías y marcas
 - [ ] 6. Stock local, kardex, `AdjustStock` (ajustes y mermas) y PIN de Administrador para autorizar. **Vuelve aquí «Agregar lote nuevo»** al escanear un producto existente (entrada con lote, vencimiento y cantidad); en la Fase 4 también entra por las recepciones
 - [ ] 7. Conteo físico por escaneo y `CloseInventoryCount`
 - [ ] 8. Alertas en Inventario (bajo, agotado, por vencer, vencido; anticipación configurable)
@@ -166,3 +166,45 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 - El usuario aprobó el PR #29. Una ejecución de la CI falló al descargar `libsqlcipher` (`618 jwt:expired`, fallo de red de GitHub, no del código); se relanzó, pasó, y se fusionó en `main` (`cd35aee`).
 - **Spike 2, probado por el usuario en la PC (2026-12-01)** con la app Windows en release: lector USB en Registrar (código nuevo → formulario, existente → ficha), en la búsqueda de Productos (F2), 5 productos seguidos rápido sin perder lecturas, y el producto creado en la PC apareció en la tablet al sincronizar. «Sí me fue bien».
 - **Siguiente paso:** la **tarea 5** (editar producto, presentaciones, códigos y precios en línea, con `price_changes`), solo cuando el usuario lo indique.
+
+### 2026-12-01 — Tarea 5: plan aprobado
+
+- PR #30 aprobado y fusionado (`cb727ff`). Rama `phase-2/product-editing`; **el PR queda abierto para la revisión del usuario** (los cambios de precio afectan las ventas).
+- Plan aprobado con estas decisiones del usuario:
+  - **solo en línea y solo el Administrador** (`catalog.edit`), cada cambio en una transacción con su auditoría; luego la app sincroniza;
+  - unidad base y «controla lotes» **bloqueados siempre**; el factor de una presentación existente tampoco cambia (se desactiva y se crea otra); la base no se desactiva;
+  - códigos: agregar, quitar (se desactiva) y reasignar uno quitado;
+  - cada cambio de precio en `price_changes` y `audit_log` `catalog.change_price`, en la misma transacción; **motivo opcional**; aviso si queda bajo el costo promedio; historial de precios en la ficha;
+  - **categorías y marcas** (crear, renombrar, desactivar) entran en esta tarea;
+  - cada edición lleva un **`request_id`** (UUID de la app): si el servidor ya la aplicó, responde lo mismo que la primera vez, no «el producto cambió»;
+  - **desactivar un producto con stock** se permite, con un aviso que muestra su stock.
+- **Bajada sin pendientes**: el usuario pidió una cada 2 min, pero ya existe una cada **60 s** con alguien dentro (Fase 1, 2026-11-25), además de al volver al primer plano y tras cada operación. **Decisión del usuario: se queda en 60 s**, con una prueba de que un precio editado llega a otro equipo quieto sin que nadie toque nada.
+
+### 2026-12-01 — Tarea 5: edición en línea del catálogo (PR abierto para revisión)
+
+- **Core** (`CatalogEdit`): editar producto, agregar y editar presentaciones (nombre, precios, activa), agregar y quitar códigos, y crear, renombrar o desactivar categorías y marcas. La validación es la misma en el equipo y en el servidor. `CreateProduct` reutiliza ahora la lectura y la validación de cada presentación, sin cambiar sus reglas.
+- **Servidor**:
+  - `POST /catalog/edits`: solo el Administrador (`catalog.edit`); cada edición en una transacción con su `audit_log`.
+  - **Precio**: cada cambio del minorista o del mayorista deja una fila en `price_changes` (anterior, nuevo, motivo opcional, usuario, equipo) y en `audit_log` `catalog.change_price`, en la misma transacción. Un cambio solo de la cantidad mínima mayorista queda únicamente en `audit_log`, porque `price_changes` no tiene esa columna.
+  - **`request_id`** (migración `20261201000001_catalog_edits.sql`): la primera respuesta se guarda en la misma transacción. Un reintento con el mismo `request_id` recibe esa respuesta y no se aplica dos veces, también si llegan dos a la vez. Un `request_id` reusado para otra edición se rechaza.
+  - **Versión**: cada edición lleva la `version` que mostraba la pantalla; si el servidor tiene otra, responde `stale` y no cambia nada.
+  - **Protegido**: el código interno, la unidad base, «controla lotes» y el factor de una presentación existente no se cambian; la presentación base no se desactiva.
+  - **Códigos**: uno en uso en otro producto se rechaza con el nombre de ese producto; uno quitado se desactiva y queda libre para otra presentación o para un alta posterior (`CreateProduct` ya no lo marca como conflicto).
+  - `GET /catalog/price_changes?product_id=` da el historial de la ficha.
+  - Se eligió **una sola ruta con el tipo de edición** en lugar de una ruta por recurso: el `request_id` y la auditoría quedan en un solo lugar.
+- **App**:
+  - En la ficha (tablet y PC), solo con `catalog.edit`: «Editar datos», editar cada presentación (precio, mayorista, motivo, activa), «Presentación», agregar y quitar códigos, «Historial de precios». En la lista de Productos, «Categorías y marcas».
+  - Los cambios se hacen en diálogos, no en el formulario de alta: cada uno es una edición con su versión.
+  - Avisos: un precio bajo el costo promedio pide confirmación (no bloquea); desactivar un producto con stock muestra su stock antes de confirmar.
+  - Guardar de nuevo la misma edición tras un corte **reutiliza su `request_id`**; una edición distinta lleva uno nuevo.
+  - Un producto registrado en el equipo se puede editar cuando ya llegó del servidor; mientras tanto, la ficha lo dice.
+  - Los códigos quitados no aparecen en la búsqueda, en Registrar ni en la ficha.
+  - La base local **sigue en v4**: `active` ya existía en presentaciones y códigos.
+  - Tras guardar, la app sincroniza; los otros equipos reciben el cambio en su siguiente ronda (60 s como máximo con alguien dentro).
+- Pruebas: core 95, servidor 120 y app 268, en verde; analizadores sin observaciones. Nuevas:
+  - core: cada edición ida y vuelta por JSON, reglas de precio, motivo opcional, segunda base, dígito verificador;
+  - servidor, contra PostgreSQL: precio con `price_changes` y auditoría en la misma transacción; sin motivo; renombrar sin cambiar el precio; el mismo `request_id` dos veces, también a la vez; `request_id` reusado; versión vieja sin efecto; base protegida; datos del producto con auditoría; categoría desactivada o desconocida; presentación nueva y nombre repetido; código en uso, quitado y reasignado; código quitado tomado por un alta; categorías y marcas; no encontrado; rutas (403 Trabajo, 400, 404 y 409);
+  - app: cliente (mismo `request_id` al reintentar, mensajes en español, regla rota sin llegar al servidor, historial); almacén (código quitado libre, categorías y marcas con las desactivadas); pantallas (precio bajo el costo, sin motivo, desactivar con stock, rechazo en el diálogo, códigos y presentación nueva, categoría nueva, Trabajo sin ediciones, producto aún no sincronizado); **un precio editado llega solo a un equipo quieto en su siguiente ronda** (pedido del usuario).
+- Se corrigió en las pruebas un desborde de la fila de búsqueda en la PC: allí «Categorías y marcas» es un botón de ícono con su descripción emergente.
+- Se mantiene «Editar» del prototipo de Inventario, porque Vender e Inventario siguen siendo el prototipo (decisión del usuario, 2026-12-01). **Para la Fase 3:** la venta real debe ignorar productos, presentaciones y códigos desactivados.
+- **Pendiente de prueba en dispositivo**: editar precios en la PC y ver que llegan solos a la tablet; quitar y reasignar un código con el lector USB y con la cámara (Registrar).

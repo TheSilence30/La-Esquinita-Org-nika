@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:esquinita_app/data/local/catalog_store.dart';
 import 'package:esquinita_app/data/local/database.dart';
@@ -337,6 +338,59 @@ void main() {
       (await catalog.findBarcode('4006381333931'))?.productId,
       p.productId,
     );
+  });
+
+  test('a removed code (pulled inactive) finds nothing, is not on the sheet '
+      'and is free for a new product here', () async {
+    final first = quinua('4006381333931');
+    await catalog.recordCreateProduct(first, userId: _user);
+    await (db.update(db.barcodes)..where((b) => b.code.equals('4006381333931')))
+        .write(const BarcodesCompanion(active: Value(false)));
+    expect(await catalog.findBarcode('4006381333931'), isNull);
+    expect(await catalog.watchProducts('4006381333931').first, isEmpty);
+    final sheet = (await catalog.watchProduct(first.productId).first)!;
+    expect(sheet.presentations.single.barcodes, isEmpty);
+
+    final second = quinua('4006381333931');
+    await catalog.recordCreateProduct(second, userId: _user);
+    final b = await (db.select(
+      db.barcodes,
+    )..where((b) => b.code.equals('4006381333931'))).getSingle();
+    expect(b.presentationId, second.presentations.single.id);
+    expect(b.active, isTrue);
+    expect(
+      (await catalog.findBarcode('4006381333931'))?.productId,
+      second.productId,
+    );
+  });
+
+  test('categories and brands, deactivated ones too, by name', () async {
+    await replicas.apply(
+      page(20, {
+        'categories': [
+          {
+            'id': uuidV7(),
+            'name': 'Bebidas',
+            'sort_order': 2,
+            'active': false,
+            'version': 11,
+          },
+        ],
+        'brands': [
+          {'id': uuidV7(), 'name': 'Inka', 'active': true, 'version': 12},
+        ],
+      }),
+    );
+    final names = await catalog.watchNames().first;
+    expect(names.categories.map((c) => (c.name, c.active)), [
+      ('Bebidas', false),
+      ('Orgánicos', true),
+    ]);
+    expect(names.brands.single.name, 'Inka');
+    // The product form still offers only the active ones.
+    expect((await catalog.options()).categories.map((c) => c.name), [
+      'Orgánicos',
+    ]);
   });
 
   test('a v2 database (Fase 1) upgrades to v4 and keeps its data', () async {

@@ -7,12 +7,15 @@ import 'package:esquinita_app/data/sync/replica_store.dart';
 import 'package:esquinita_app/devices/scanner/camera_scan_view.dart';
 import 'package:esquinita_app/features/auth/application/auth_providers.dart';
 import 'package:esquinita_app/features/auth/application/local_auth.dart';
+import 'package:esquinita_app/features/catalog/application/catalog_client.dart';
+import 'package:esquinita_app/features/catalog/application/catalog_providers.dart';
 import 'package:esquinita_app/main.dart';
 import 'package:esquinita_app/prototype/demo_store.dart';
 import 'package:esquinita_core/esquinita_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,6 +35,8 @@ Future<void> pumpCatalog(
   WidgetTester tester,
   Size size, {
   Set<String> permissions = const {'catalog.create', 'catalog.view_cost'},
+  List<Override> overrides = const [],
+  Map<String, Object?> changes = const {},
 }) async {
   debugDisableCameraScan = true;
   addTearDown(() => debugDisableCameraScan = false);
@@ -82,11 +87,12 @@ Future<void> pumpCatalog(
           'version': 1,
         },
       ],
+      ...changes,
     },
   });
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [appDatabaseProvider.overrideWithValue(db)],
+      overrides: [appDatabaseProvider.overrideWithValue(db), ...overrides],
       child: EsquinitaApp(store: DemoStore()),
     ),
   );
@@ -344,4 +350,257 @@ void main() {
     expect(search.focusNode!.hasFocus, isTrue);
     expect(tester.takeException(), isNull);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  // --- task 5: the Administrador's online edits --------------------------
+
+  const productId = '019ac000-0000-7000-8000-0000000000a1';
+  const baseId = '019ac000-0000-7000-8000-0000000000b1';
+  const boxId = '019ac000-0000-7000-8000-0000000000b2';
+  const admin = {'catalog.create', 'catalog.view_cost', 'catalog.edit'};
+
+  /// A product the server has (pulled, version > 0): Unidad S/ 12.00 with
+  /// a code, Caja x12, average cost S/ 8.50 and 24 und in stock.
+  Map<String, Object?> pulledQuinua({int version = 20}) => {
+    'products': [
+      {
+        'id': productId,
+        'internal_code': 'P1-000007',
+        'name': 'Quinua',
+        'description': null,
+        'category_id': _cat,
+        'brand_id': null,
+        'base_unit_id': _und,
+        'tracks_lots': false,
+        'min_stock_milli': 0,
+        'active': true,
+        'version': version,
+      },
+    ],
+    'product_costs': [
+      {
+        'product_id': productId,
+        'avg_cost_cents': 850,
+        'last_cost_cents': 850,
+        'on_hand_milli': 24000,
+        'version': version + 1,
+      },
+    ],
+    'product_presentations': [
+      for (final (id, name, factor, cents, base) in [
+        (baseId, 'Unidad', 1000, 1200, true),
+        (boxId, 'Caja x12', 12000, 13200, false),
+      ])
+        {
+          'id': id,
+          'product_id': productId,
+          'name': name,
+          'factor_milli': factor,
+          'is_base': base,
+          'retail_price_cents': cents,
+          'wholesale_price_cents': null,
+          'wholesale_min_milli': null,
+          'active': true,
+          'version': version + 2,
+        },
+    ],
+    'barcodes': [
+      {
+        'code': '7751234000016',
+        'presentation_id': baseId,
+        'format': 'ean13',
+        'generated': false,
+        'active': true,
+        'version': version + 3,
+      },
+    ],
+    'stock_balances': [
+      {
+        'product_id': productId,
+        'lot_id': null,
+        'qty_milli': 24000,
+        'version': version + 4,
+      },
+    ],
+  };
+
+  Future<_FakeCatalogClient> pumpEditing(
+    WidgetTester tester,
+    Size size, {
+    Set<String> permissions = admin,
+    int version = 20,
+  }) async {
+    final client = _FakeCatalogClient();
+    await pumpCatalog(
+      tester,
+      size,
+      permissions: permissions,
+      overrides: [catalogClientProvider.overrideWithValue(client)],
+      changes: pulledQuinua(version: version),
+    );
+    await go(tester, '/productos/$productId');
+    return client;
+  }
+
+  Future<void> tapKey(WidgetTester tester, String key) async {
+    await tester.ensureVisible(find.byKey(Key(key)));
+    await tester.tap(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> enter(WidgetTester tester, String key, String text) async {
+    await tester.enterText(find.byKey(Key(key)), text);
+    await tester.pump();
+  }
+
+  testWidgets('PC: a price under the cost asks first; the edit carries the '
+      'version and the optional reason', (tester) async {
+    final client = await pumpEditing(tester, _pc);
+    await tapKey(tester, 'edit-presentation-$baseId');
+    await enter(tester, 'edit-retail', '8.00'); // cost S/ 8.50
+    await enter(tester, 'edit-reason', 'Oferta');
+    await tapKey(tester, 'edit-save');
+    expect(find.text('Precio bajo el costo'), findsOneWidget);
+    expect(find.textContaining('presentación es S/ 8.50'), findsOneWidget);
+    await tapKey(tester, 'confirm-ok');
+    final e = client.sent.single as UpdatePresentation;
+    expect(
+      (e.presentationId, e.version, e.retailPriceCents, e.reason, e.active),
+      (baseId, 22, 800, 'Oferta', true),
+    );
+    expect(find.text('Precio bajo el costo'), findsNothing);
+    expect(find.byKey(const Key('edit-save')), findsNothing); // closed
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('without the reason, and above the cost, it saves at once', (
+    tester,
+  ) async {
+    final client = await pumpEditing(tester, _tablet);
+    await tapKey(tester, 'edit-presentation-$boxId');
+    expect(find.textContaining('no se cambia'), findsOneWidget); // factor
+    await enter(tester, 'edit-retail', '135');
+    await tapKey(tester, 'edit-save');
+    final e = client.sent.single as UpdatePresentation;
+    expect((e.retailPriceCents, e.toJson()['reason']), (13500, null));
+  });
+
+  testWidgets('deactivating a product with stock shows its stock first', (
+    tester,
+  ) async {
+    final client = await pumpEditing(tester, _tablet);
+    await tapKey(tester, 'edit-product');
+    expect(find.textContaining('(no se cambian)'), findsOneWidget);
+    await tapKey(tester, 'edit-active');
+    await tapKey(tester, 'edit-save');
+    expect(find.text('¿Desactivar con stock?'), findsOneWidget);
+    expect(find.textContaining('24 und de stock'), findsOneWidget);
+    await tapText(tester, 'Volver'); // nothing sent
+    expect(client.sent, isEmpty);
+    await tapKey(tester, 'edit-save');
+    await tapKey(tester, 'confirm-ok');
+    final e = client.sent.single as UpdateProduct;
+    expect((e.productId, e.version, e.active), (productId, 20, false));
+  });
+
+  testWidgets('a refusal stays in the dialog with its message', (tester) async {
+    final client = await pumpEditing(tester, _tablet)
+      ..failure = const CatalogFailure('Ese nombre ya existe.');
+    await tapKey(tester, 'edit-presentation-$boxId');
+    await enter(tester, 'edit-presentation-name', 'Unidad');
+    await tapKey(tester, 'edit-save');
+    expect(find.text('Ese nombre ya existe.'), findsOneWidget);
+    expect(find.byKey(const Key('edit-save')), findsOneWidget); // still open
+    expect(client.sent, hasLength(1));
+  });
+
+  testWidgets('codes: remove one, add another; a new presentation', (
+    tester,
+  ) async {
+    final client = await pumpEditing(tester, _pc);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('code-7751234000016')),
+        matching: find.byTooltip('Quitar código'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapKey(tester, 'confirm-ok');
+    expect((client.sent.last as RemoveBarcode).code, '7751234000016');
+    await tapKey(tester, 'add-code-$boxId');
+    await enter(tester, 'edit-code', '7751234000024'); // wrong check digit (3)
+    await tapKey(tester, 'edit-save');
+    expect(find.byKey(const Key('edit-error')), findsOneWidget);
+    expect(client.sent, hasLength(1));
+    await enter(tester, 'edit-code', '96385074');
+    await tapKey(tester, 'edit-save');
+    final add = client.sent.last as AddBarcode;
+    expect(
+      (add.presentationId, add.barcode.format),
+      (boxId, BarcodeFormat.ean8),
+    );
+    await tapKey(tester, 'add-presentation');
+    await enter(tester, 'edit-presentation-name', 'Pack x6');
+    await enter(tester, 'edit-factor', '6');
+    await enter(tester, 'edit-retail', '69');
+    await tapKey(tester, 'edit-save');
+    final p = (client.sent.last as AddPresentation).presentation;
+    expect(
+      (p.name, p.factorMilli, p.retailPriceCents, p.isBase),
+      ('Pack x6', 6000, 6900, false),
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('categories and brands: a new category from the product list', (
+    tester,
+  ) async {
+    final client = await pumpEditing(tester, _tablet);
+    await go(tester, '/productos');
+    await tapKey(tester, 'catalog-names');
+    expect(find.text('Orgánicos'), findsOneWidget);
+    await tapKey(tester, 'add-category');
+    await enter(tester, 'edit-catalog-name', 'Snacks');
+    await tapKey(tester, 'edit-save');
+    final e = client.sent.single as SaveCatalogName;
+    expect(
+      (e.brand, e.name, e.version, e.active),
+      (false, 'Snacks', null, true),
+    );
+  });
+
+  testWidgets('Trabajo sees no edits; a product not on the server yet '
+      'cannot be edited', (tester) async {
+    await pumpEditing(tester, _tablet, permissions: const {'catalog.create'});
+    expect(find.byKey(const Key('edit-product')), findsNothing);
+    expect(find.byKey(Key('edit-presentation-$baseId')), findsNothing);
+    await go(tester, '/productos');
+    expect(find.byKey(const Key('catalog-names')), findsNothing);
+  });
+
+  testWidgets('a product registered here waits for the pull to be edited', (
+    tester,
+  ) async {
+    await pumpEditing(tester, _tablet, version: 0);
+    expect(find.byKey(const Key('edit-not-synced')), findsOneWidget);
+    expect(find.byKey(const Key('edit-product')), findsNothing);
+  });
+}
+
+/// Records the edits instead of calling the server; [failure], when set,
+/// refuses each one.
+class _FakeCatalogClient implements CatalogClient {
+  final sent = <CatalogEdit>[];
+  CatalogFailure? failure;
+
+  @override
+  Future<void> Function() get afterChange => () async {};
+
+  @override
+  Future<void> edit(CatalogEdit Function(String requestId) build) async {
+    final e = build(uuidV7());
+    sent.add(e);
+    if (failure case final f?) throw f;
+  }
+
+  @override
+  Future<List<PriceChange>> priceChanges(String productId) async => const [];
 }

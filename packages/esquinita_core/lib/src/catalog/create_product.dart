@@ -1,5 +1,6 @@
 import '../sync/uuid_v7.dart';
 import 'barcode_check.dart';
+import 'json_fields.dart';
 
 /// A barcode of a new presentation; [generated] for the store's own `29…`.
 final class NewBarcode {
@@ -18,6 +19,15 @@ final class NewBarcode {
     'format': format.name,
     'generated': generated,
   };
+
+  factory NewBarcode.fromJson(Map<String, Object?> b) => NewBarcode(
+    code: reqField(b, 'code'),
+    format: BarcodeFormat.values.firstWhere(
+      (x) => x.name == b['format'],
+      orElse: () => throw FormatException('format: ${b['format']}'),
+    ),
+    generated: reqField(b, 'generated'),
+  );
 }
 
 /// A presentation of a new product (docs/modelo-datos.md §3.1).
@@ -54,7 +64,52 @@ final class NewPresentation {
     'wholesale_min_milli': wholesaleMinMilli,
     'barcodes': [for (final b in barcodes) b.toJson()],
   };
+
+  factory NewPresentation.fromJson(Map<String, Object?> x) => NewPresentation(
+    id: reqField(x, 'id'),
+    name: reqField(x, 'name'),
+    factorMilli: reqField(x, 'factor_milli'),
+    isBase: reqField(x, 'is_base'),
+    retailPriceCents: reqField(x, 'retail_price_cents'),
+    wholesalePriceCents: optField(x, 'wholesale_price_cents'),
+    wholesaleMinMilli: optField(x, 'wholesale_min_milli'),
+    barcodes: [
+      for (final b in objectList(x, 'barcodes')) NewBarcode.fromJson(b),
+    ],
+  );
+
+  /// Its own rules (not those across presentations), in Spanish (Peru).
+  List<String> problems() {
+    final label = '«$name»';
+    return [
+      if (!isUuid(id)) 'Presentación $label sin id.',
+      if (name.trim().isEmpty) 'Una presentación no tiene nombre.',
+      if (factorMilli <= 0)
+        'La presentación $label necesita cuántas unidades base trae.',
+      ...priceProblems(
+        label,
+        retailPriceCents: retailPriceCents,
+        wholesalePriceCents: wholesalePriceCents,
+        wholesaleMinMilli: wholesaleMinMilli,
+      ),
+      for (final b in barcodes)
+        if (checkBarcode(b.code, scanned: b.format).error case final e?)
+          '${b.code}: $e',
+    ];
+  }
 }
+
+/// The price rules of a presentation ([label] names it), in Spanish (Peru).
+List<String> priceProblems(
+  String label, {
+  required int retailPriceCents,
+  int? wholesalePriceCents,
+  int? wholesaleMinMilli,
+}) => [
+  if (retailPriceCents < 0) 'Precio de $label no válido.',
+  if ((wholesalePriceCents ?? 0) < 0 || (wholesaleMinMilli ?? 1) <= 0)
+    'Precio mayorista de $label no válido.',
+];
 
 /// Stock counted when the product is registered: an `initial` movement,
 /// never an edited balance (CLAUDE.md §6.1).
@@ -147,22 +202,11 @@ final class CreateProduct {
     final names = <String>{};
     final codes = <String>{};
     for (final x in presentations) {
-      final label = '«${x.name}»';
-      if (!isUuid(x.id)) p.add('Presentación $label sin id.');
-      if (x.name.trim().isEmpty) p.add('Una presentación no tiene nombre.');
+      p.addAll(x.problems());
       if (!names.add(x.name.trim().toLowerCase())) {
-        p.add('La presentación $label está repetida.');
-      }
-      if (x.factorMilli <= 0) {
-        p.add('La presentación $label necesita cuántas unidades base trae.');
-      }
-      if (x.retailPriceCents < 0) p.add('Precio de $label no válido.');
-      if ((x.wholesalePriceCents ?? 0) < 0 || (x.wholesaleMinMilli ?? 1) <= 0) {
-        p.add('Precio mayorista de $label no válido.');
+        p.add('La presentación «${x.name}» está repetida.');
       }
       for (final b in x.barcodes) {
-        final check = checkBarcode(b.code, scanned: b.format);
-        if (check.error case final e?) p.add('${b.code}: $e');
         if (!codes.add(b.code)) p.add('El código ${b.code} está repetido.');
       }
     }
@@ -207,62 +251,29 @@ final class CreateProduct {
 
   /// Throws [FormatException] for a malformed payload or a broken rule.
   factory CreateProduct.fromPayload(Map<String, Object?> p) {
-    T req<T>(Map<String, Object?> m, String k) => switch (m[k]) {
-      final T v => v,
-      _ => throw FormatException('$k: missing or wrong type'),
-    };
-    T? opt<T>(Map<String, Object?> m, String k) => switch (m[k]) {
-      null => null,
-      final T v => v,
-      _ => throw FormatException('$k: wrong type'),
-    };
-    List<Map<String, Object?>> list(Map<String, Object?> m, String k) => [
-      for (final e in req<List<Object?>>(m, k))
-        e is Map<String, Object?> ? e : throw FormatException('$k: objects'),
-    ];
-    BarcodeFormat format(String f) => BarcodeFormat.values.firstWhere(
-      (x) => x.name == f,
-      orElse: () => throw FormatException('format: $f'),
-    );
     final cmd = CreateProduct(
-      productId: req(p, 'product_id'),
-      internalCode: req(p, 'internal_code'),
-      name: req(p, 'name'),
-      description: opt(p, 'description'),
-      categoryId: req(p, 'category_id'),
-      brandId: opt(p, 'brand_id'),
-      baseUnitId: req(p, 'base_unit_id'),
-      tracksLots: req(p, 'tracks_lots'),
-      minStockMilli: req(p, 'min_stock_milli'),
-      unitCostCents: req(p, 'unit_cost_cents'),
+      productId: reqField(p, 'product_id'),
+      internalCode: reqField(p, 'internal_code'),
+      name: reqField(p, 'name'),
+      description: optField(p, 'description'),
+      categoryId: reqField(p, 'category_id'),
+      brandId: optField(p, 'brand_id'),
+      baseUnitId: reqField(p, 'base_unit_id'),
+      tracksLots: reqField(p, 'tracks_lots'),
+      minStockMilli: reqField(p, 'min_stock_milli'),
+      unitCostCents: reqField(p, 'unit_cost_cents'),
       presentations: [
-        for (final x in list(p, 'presentations'))
-          NewPresentation(
-            id: req(x, 'id'),
-            name: req(x, 'name'),
-            factorMilli: req(x, 'factor_milli'),
-            isBase: req(x, 'is_base'),
-            retailPriceCents: req(x, 'retail_price_cents'),
-            wholesalePriceCents: opt(x, 'wholesale_price_cents'),
-            wholesaleMinMilli: opt(x, 'wholesale_min_milli'),
-            barcodes: [
-              for (final b in list(x, 'barcodes'))
-                NewBarcode(
-                  code: req(b, 'code'),
-                  format: format(req(b, 'format')),
-                  generated: req(b, 'generated'),
-                ),
-            ],
-          ),
+        for (final x in objectList(p, 'presentations'))
+          NewPresentation.fromJson(x),
       ],
       initialStock: [
-        for (final s in list(p, 'initial_stock'))
+        for (final s in objectList(p, 'initial_stock'))
           InitialStock(
-            movementId: req(s, 'movement_id'),
-            qtyMilli: req(s, 'qty_milli'),
-            lotId: opt(s, 'lot_id'),
-            lotCode: opt(s, 'lot_code'),
-            expiresOn: opt(s, 'expires_on'),
+            movementId: reqField(s, 'movement_id'),
+            qtyMilli: reqField(s, 'qty_milli'),
+            lotId: optField(s, 'lot_id'),
+            lotCode: optField(s, 'lot_code'),
+            expiresOn: optField(s, 'expires_on'),
           ),
       ],
     );

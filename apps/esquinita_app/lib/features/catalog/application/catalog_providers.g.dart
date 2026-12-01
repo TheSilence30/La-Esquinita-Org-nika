@@ -50,6 +50,52 @@ final class CatalogStoreProvider
 
 String _$catalogStoreHash() => r'd76fe61f5d188b634b2d0266afe9571a471f3e83';
 
+/// The Administrador's online edits; a sync round follows each one.
+
+@ProviderFor(catalogClient)
+final catalogClientProvider = CatalogClientProvider._();
+
+/// The Administrador's online edits; a sync round follows each one.
+
+final class CatalogClientProvider
+    extends $FunctionalProvider<CatalogClient, CatalogClient, CatalogClient>
+    with $Provider<CatalogClient> {
+  /// The Administrador's online edits; a sync round follows each one.
+  CatalogClientProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'catalogClientProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$catalogClientHash();
+
+  @$internal
+  @override
+  $ProviderElement<CatalogClient> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CatalogClient create(Ref ref) {
+    return catalogClient(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CatalogClient value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CatalogClient>(value),
+    );
+  }
+}
+
+String _$catalogClientHash() => r'582420fd643abb14d038556dbc00f2048ef99b36';
+
 /// The product list for [query] (name, internal code or barcode).
 
 @ProviderFor(productSearch)
@@ -254,3 +300,133 @@ final class CatalogOptionsProvider
 }
 
 String _$catalogOptionsHash() => r'94d7f28a26409337440479ae2e6339928c8eeba9';
+
+/// Every category and brand, deactivated ones too.
+
+@ProviderFor(catalogNames)
+final catalogNamesProvider = CatalogNamesProvider._();
+
+/// Every category and brand, deactivated ones too.
+
+final class CatalogNamesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<CatalogNames>,
+          CatalogNames,
+          Stream<CatalogNames>
+        >
+    with $FutureModifier<CatalogNames>, $StreamProvider<CatalogNames> {
+  /// Every category and brand, deactivated ones too.
+  CatalogNamesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'catalogNamesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$catalogNamesHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<CatalogNames> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<CatalogNames> create(Ref ref) {
+    return catalogNames(ref);
+  }
+}
+
+String _$catalogNamesHash() => r'7030e47bb1901b36fad73d1f2b7c20eaf034a649';
+
+/// The price history of [productId], from the server (needs a connection).
+
+@ProviderFor(priceHistory)
+final priceHistoryProvider = PriceHistoryFamily._();
+
+/// The price history of [productId], from the server (needs a connection).
+
+final class PriceHistoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<PriceChange>>,
+          List<PriceChange>,
+          FutureOr<List<PriceChange>>
+        >
+    with
+        $FutureModifier<List<PriceChange>>,
+        $FutureProvider<List<PriceChange>> {
+  /// The price history of [productId], from the server (needs a connection).
+  PriceHistoryProvider._({
+    required PriceHistoryFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'priceHistoryProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$priceHistoryHash();
+
+  @override
+  String toString() {
+    return r'priceHistoryProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<PriceChange>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<PriceChange>> create(Ref ref) {
+    final argument = this.argument as String;
+    return priceHistory(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is PriceHistoryProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$priceHistoryHash() => r'8ea610554fb070ead7ef2d133b5d99d3194b299f';
+
+/// The price history of [productId], from the server (needs a connection).
+
+final class PriceHistoryFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<List<PriceChange>>, String> {
+  PriceHistoryFamily._()
+    : super(
+        retry: null,
+        name: r'priceHistoryProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The price history of [productId], from the server (needs a connection).
+
+  PriceHistoryProvider call(String productId) =>
+      PriceHistoryProvider._(argument: productId, from: this);
+
+  @override
+  String toString() => r'priceHistoryProvider';
+}

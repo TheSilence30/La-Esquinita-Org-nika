@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/catalog_providers.dart';
+import '../widgets/product_editing.dart';
 import '../widgets/product_sheet.dart';
 import '../widgets/register_view.dart';
 
@@ -85,6 +86,7 @@ class _DesktopProductsPageState extends ConsumerState<DesktopProductsPage> {
         ? null
         : ref.watch(productDetailProvider(selected)).value;
     final t = Theme.of(context).textTheme;
+    final session = ref.watch(currentSessionProvider);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -116,6 +118,18 @@ class _DesktopProductsPageState extends ConsumerState<DesktopProductsPage> {
                       icon: const Icon(Icons.add),
                       label: const Text('Registrar producto'),
                     ),
+                    if (session?.can('catalog.edit') ?? false) ...[
+                      const SizedBox(width: 8),
+                      IconButton.outlined(
+                        key: const Key('catalog-names'),
+                        tooltip: 'Categorías y marcas',
+                        onPressed: () => showDialog<void>(
+                          context: context,
+                          builder: (_) => const CatalogNamesDialog(),
+                        ),
+                        icon: const Icon(Icons.category_outlined),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -209,11 +223,8 @@ class _DesktopProductsPageState extends ConsumerState<DesktopProductsPage> {
                 )
               : ProductSheet(
                   detail: detail,
-                  canViewCost:
-                      ref
-                          .watch(currentSessionProvider)
-                          ?.can('catalog.view_cost') ??
-                      false,
+                  canViewCost: session?.can('catalog.view_cost') ?? false,
+                  canEdit: session?.can('catalog.edit') ?? false,
                 ),
         ),
       ],
