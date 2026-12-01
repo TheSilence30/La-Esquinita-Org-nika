@@ -1,17 +1,20 @@
 import 'package:esquinita_core/esquinita_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../prototype/widgets/notice.dart';
 import '../../auth/application/auth_providers.dart';
+import '../../settings/widgets/device_view.dart';
 import '../application/admin_client.dart';
 import '../application/admin_providers.dart';
 import 'business_view.dart';
 import 'devices_view.dart';
 import 'users_view.dart';
 
-/// "Ajustes" (Administrador only): business data for the ticket, users and
-/// devices. The same page on the PC, the tablet and phones; each section is
+/// "Ajustes" (Administrador only): business data for the ticket, users,
+/// devices and, on Android, this device ("Este equipo"). The same page on
+/// the PC, the tablet and phones; each section is
 /// shown only with its permission (the server checks it too).
 class AdminPage extends ConsumerWidget {
   const AdminPage({super.key});
@@ -27,6 +30,9 @@ class AdminPage extends ConsumerWidget {
         ('Usuarios', Icons.people_outline, const UsersView()),
       if (can(Permissions.settingsManage))
         ('Equipos', Icons.devices_outlined, const DevicesView()),
+      if (can(Permissions.settingsManage) &&
+          defaultTargetPlatform == TargetPlatform.android)
+        ('Este equipo', Icons.tablet_android, const DeviceView()),
     ];
     if (sections.isEmpty) {
       return const Center(child: Text('Solo un Administrador entra aquí.'));
