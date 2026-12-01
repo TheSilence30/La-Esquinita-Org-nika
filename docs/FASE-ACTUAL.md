@@ -275,3 +275,15 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
 
 - El usuario revisó y aprobó el PR #34; se fusionó en `main` (`e7df7bf`) con la CI en verde.
 - **Equipo reactivado (decisión del usuario): no se hace la regla más estricta.** Al tocar «Reactivar» en Ajustes → Equipos aparece el aviso «Si este equipo hizo ajustes mientras estuvo de baja, se aplicarán al sincronizar. Revisa el kardex después.» Tiene su prueba en `admin_page_test`.
+
+### 2026-12-01 — Tarea 6 probada en los equipos
+
+- Servidor recompilado y reiniciado (`192.168.18.12:8080`; sin migraciones pendientes). APK instalado en la tablet K70_PRO_US_A con `adb install -r` y app Windows en release, las dos con el aviso del PR #35.
+- **Dato de prueba autorizado por el usuario:** como la app aún no crea stock «sin lote» (llega con las ventas, Fase 3), se agregó en la base de desarrollo una **venta de prueba sin lote de 3 und** de «Yogurt Prueba» (movimiento `sale`, Trabajo, Tablet Principal, motivo «Venta de prueba sin lote (tarea 6, autorizada por el usuario)»). No se borra: queda en el kardex como rastro de la prueba.
+- **Probado por el usuario (2026-12-01), todo bien**, en la tablet sin conexión y como Trabajo:
+  - «Agregar lote nuevo» L-2 de 12 und, sin PIN y sin el campo de costo;
+  - «¿Son de este lote?» → Sí: el stock sin lote quedó en 0 y L-2 con 9;
+  - «Merma: dañado» de 1 und de LT-1 con el PIN del Administrador (primero uno incorrecto, luego el correcto);
+  - kardex sin conexión con «Pendiente de sincronizar»;
+  - al reconectar, todo llegó al servidor sin tocar nada;
+  - kardex en la PC con todos los movimientos, quién autorizó y el saldo.
