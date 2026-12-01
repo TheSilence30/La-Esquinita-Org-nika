@@ -153,3 +153,10 @@ Estado: **en curso** (desde 2026-11-25). Plan aprobado: `docs/planes/fase-2.md`.
   2. Con su aprobación y la CI en verde, se fusiona en `main`.
   3. Con su permiso, se instala en la tablet con `adb install -r` y se hacen las pruebas de cámara; luego el lector USB en la PC.
   4. Después se empieza la **tarea 5** (editar producto, presentaciones, códigos y precios en línea, con `price_changes`), solo cuando el usuario lo indique.
+
+### 2026-12-01 — Tarea 4 probada en la tablet
+
+- CI del PR #29 en verde. Servidor recompilado con las migraciones de la Fase 2 (`192.168.18.12:8080`). APK de depuración instalado con `adb install -r` (permiso del usuario) en la tablet **K70_PRO_US_A**.
+- **Probado por el usuario (2026-12-01):** Registrar por escaneo y Productos. «Todo funciona bien».
+- **Observación del usuario:** un producto registrado no aparece en **Inventario** ni se puede **vender** (captura: «Código 7758599000668 no registrado» en Vender). Causa: Vender e Inventario siguen siendo el **prototipo de la Fase 0** (`lib/prototype/demo_store.dart`), con datos de demostración en memoria; no leen el catálogo real. Inventario real: tareas 6–8; venta real: Fase 3. **Decisión del usuario: dejarlo así**; el plan no cambia.
+- Pendiente: la aprobación del PR #29 por el usuario y el lector USB en la PC (Spike 2).
